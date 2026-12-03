@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!--start-->
 
+## [2.0.0] - 2026-12-03
+
 ### Added
 
 - Added `dashboard_pod_detail()` for the details of a point of delivery ([Issue #102][issue-102]).
@@ -210,7 +212,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the exceptions `APIError` (with the HTTP `status`), `AuthenticationError` and `InvalidJsonError`
 - Supported Python 3.13 and 3.14
 
-[Unreleased]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v1.3.2...v2.0.0
 [1.3.2]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v1.2.0...v1.3.0
