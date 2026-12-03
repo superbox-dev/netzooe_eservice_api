@@ -36,10 +36,9 @@ from netzooe_eservice_api.constants import ESERVICE_PORTAL_REDIRECT_URI
 from netzooe_eservice_api.constants import KEYCLOAK_CLIENT_ID
 from netzooe_eservice_api.constants import KEYCLOAK_OIDC_URL
 from netzooe_eservice_api.constants import KEYCLOAK_URL
-from netzooe_eservice_api.constants import ConsentRequestsStatus
-from netzooe_eservice_api.constants import ConsentsStatus
-from netzooe_eservice_api.constants import ConsumptionsDimension
-from netzooe_eservice_api.constants import ConsumptionsProfilesBranch
+from netzooe_eservice_api.constants import Branch
+from netzooe_eservice_api.constants import ConsentStatus
+from netzooe_eservice_api.constants import Dimension
 from netzooe_eservice_api.constants import Granularity
 from netzooe_eservice_api.constants import ProfileType
 from netzooe_eservice_api.error import APIError
@@ -59,7 +58,7 @@ _LOGIN_HOST: Final[str] = KEYCLOAK_URL.removeprefix("https://")
 _LOGIN_ACTION_PATTERN: Final[re.Pattern[str]] = re.compile(r'"loginAction"\s*:\s*("(?:[^"\\]|\\.)*")')
 
 
-class Pod(TypedDict):
+class ConsumptionsProfilePod(TypedDict):
     """Point of delivery (POD) used to request a consumption profile.
 
     Attributes
@@ -391,7 +390,7 @@ class NetzOOEeServiceAPI:
             await self._close_session()
 
     async def dashboard(self) -> dict[str, Any]:
-        """Get the dashboard data, e.g. business partners and contract accounts.
+        """Get the dashboard data, e.g. business partners and points of delivery.
 
         Returns
         -------
@@ -410,7 +409,7 @@ class NetzOOEeServiceAPI:
         Examples
         --------
         >>> dashboard = await client.dashboard()
-        >>> dashboard["contractAccounts"]
+        >>> dashboard["podList"]
 
         """
         return await self._get(f"{ESERVICE_PORTAL_API}/dashboard", dict)
@@ -477,26 +476,18 @@ class NetzOOEeServiceAPI:
 
         return await self._request(method, url, response_type, json=json, retry=False)
 
-    async def dashboard_headers(
-        self,
-        branch: ConsumptionsProfilesBranch | Iterable[ConsumptionsProfilesBranch] | None = None,
-        *,
-        active_only: bool | None = None,
-    ) -> list[dict[str, Any]]:
-        """Get a short overview of the contract accounts with their contracts and points of delivery.
+    async def dashboard_pod_detail(self, meter_point_administration_number: str) -> dict[str, Any]:
+        """Get the details of a point of delivery, e.g. its contracts, readings, trends and energy communities.
 
         Parameters
         ----------
-        branch
-            Only return contract accounts of this branch or these branches. Returns all contract accounts if `None`,
-            empty or both branches.
-        active_only
-            Only return active (`True`) contract accounts. Returns all contract accounts if `None`.
+        meter_point_administration_number
+            Meter point administration number (Zählpunktnummer), e.g. `pod` of `dashboard()["podList"]`.
 
         Returns
         -------
-        list[dict[str, Any]]
-            Raw JSON response of the dashboard headers.
+        dict[str, Any]
+            Raw JSON response of the point of delivery.
 
         Raises
         ------
@@ -505,23 +496,21 @@ class NetzOOEeServiceAPI:
         InvalidJsonError
             The response is not valid JSON, e.g. the maintenance page ("Wartungsseite").
         APIError
-            Any other HTTP or connection error, or a filter value that is no member of the filter's enum.
+            Any other HTTP or connection error.
 
         Examples
         --------
-        >>> headers = await client.dashboard_headers(active_only=True)
-        >>> headers[0]["contracts"][0]["meterPointAdministrationNumber"]
+        >>> dashboard = await client.dashboard()
+        >>> pod = await client.dashboard_pod_detail(dashboard["podList"][0]["pod"])
+        >>> pod["energyCommunityData"]["timeslices"]
 
         """
-        query: str = self._query(
-            "branch",
-            branch,
-            ConsumptionsProfilesBranch,
-            active_only=active_only,
-            # The portal answers ``?branch=STROM,GAS`` with 404, both branches are all.
-            all_is_no_filter=True,
+        # The same flags as the portal, the messages and features have their own requests there.
+        return await self._get(
+            f"{ESERVICE_PORTAL_API}/dashboard/podDetail/{quote(str(meter_point_administration_number), safe='')}"
+            "?initialOnly=false&includeMessages=false&includeFeatures=false",
+            dict,
         )
-        return await self._get(f"{ESERVICE_PORTAL_API}/dashboard/headers{query}", list)
 
     @classmethod
     def _query(
@@ -587,7 +576,9 @@ class NetzOOEeServiceAPI:
         return APIError(f"Invalid value for {name}: {value!r}")
 
     async def consents(
-        self, status: ConsentsStatus | Iterable[ConsentsStatus] | None = None, /
+        self,
+        *,
+        status: ConsentStatus | Iterable[ConsentStatus] | None = None,
     ) -> list[dict[str, Any]]:
         """Get the data sharing consents.
 
@@ -613,23 +604,13 @@ class NetzOOEeServiceAPI:
 
         Examples
         --------
-        >>> await client.consents([ConsentsStatus.ACTIVE, ConsentsStatus.ACTIVE_UNCHANGEABLE])
+        >>> await client.consents(status=[ConsentStatus.ACTIVE, ConsentStatus.ACTIVE_UNCHANGEABLE])
 
         """
-        return await self._get(f"{ESERVICE_PORTAL_API}/consents{self._query('status', status, ConsentsStatus)}", list)
+        return await self._get(f"{ESERVICE_PORTAL_API}/consents{self._query('status', status, ConsentStatus)}", list)
 
-    async def consent_requests(
-        self,
-        status: ConsentRequestsStatus | Iterable[ConsentRequestsStatus] | None = None,
-        /,
-    ) -> list[dict[str, Any]]:
+    async def consent_requests(self) -> list[dict[str, Any]]:
         """Get the data sharing consent requests, e.g. of energy communities.
-
-        Parameters
-        ----------
-        status
-            Only return consent requests with this status or one of these statuses. Returns all consent requests
-            if `None` or empty.
 
         Returns
         -------
@@ -643,21 +624,19 @@ class NetzOOEeServiceAPI:
         InvalidJsonError
             The response is not valid JSON, e.g. the maintenance page ("Wartungsseite").
         APIError
-            Any other HTTP or connection error, or a filter value that is no member of the filter's enum.
+            Any other HTTP or connection error.
 
         Examples
         --------
-        >>> await client.consent_requests(ConsentRequestsStatus.CONFIRMED)
+        >>> await client.consent_requests()
 
         """
-        return await self._get(
-            f"{ESERVICE_PORTAL_API}/consent-requests{self._query('status', status, ConsentRequestsStatus)}", list
-        )
+        return await self._get(f"{ESERVICE_PORTAL_API}/consent-requests", list)
 
     async def consumptions_profiles(
         self,
-        branch: ConsumptionsProfilesBranch | Iterable[ConsumptionsProfilesBranch] | None = None,
         *,
+        branch: Branch | Iterable[Branch] | None = None,
         active_only: bool | None = None,
     ) -> list[dict[str, Any]]:
         """Get the consumption profiles of all points of delivery.
@@ -686,61 +665,24 @@ class NetzOOEeServiceAPI:
 
         Examples
         --------
-        >>> await client.consumptions_profiles(ConsumptionsProfilesBranch.ELECTRICITY, active_only=True)
+        >>> await client.consumptions_profiles(branch=Branch.ELECTRICITY, active_only=True)
 
         """
         query: str = self._query(
             "branch",
             branch,
-            ConsumptionsProfilesBranch,
+            Branch,
             active_only=active_only,
             # The portal answers ``?branch=STROM,GAS`` with 404, both branches are all.
             all_is_no_filter=True,
         )
         return await self._get(f"{ESERVICE_PORTAL_API}/consumptions/profiles{query}", list)
 
-    async def contract_accounts(self, business_partner_number: str, contract_account_number: str) -> dict[str, Any]:
-        """Get the data of a contract account.
-
-        Parameters
-        ----------
-        business_partner_number
-            Business partner number, e.g. from `dashboard()`.
-        contract_account_number
-            Contract account number, e.g. from `dashboard()`.
-
-        Returns
-        -------
-        dict[str, Any]
-            Raw JSON response of the contract account.
-
-        Raises
-        ------
-        AuthenticationError
-            The credentials were rejected (HTTP 401), also after a new login.
-        InvalidJsonError
-            The response is not valid JSON, e.g. the maintenance page ("Wartungsseite").
-        APIError
-            Any other HTTP or connection error.
-
-        Examples
-        --------
-        >>> await client.contract_accounts(
-        ...     business_partner_number="1234567890",
-        ...     contract_account_number="123456789012",
-        ... )
-
-        """
-        return await self._get(
-            f"{ESERVICE_PORTAL_API}/contract-accounts/"
-            f"{quote(str(business_partner_number), safe='')}/{quote(str(contract_account_number), safe='')}",
-            dict,
-        )
-
-    async def consumptions_profile(
+    async def consumptions_profile_active(
         self,
-        pods: list[Pod],
-        dimension: ConsumptionsDimension = ConsumptionsDimension.ENERGY,
+        pods: list[ConsumptionsProfilePod],
+        *,
+        dimension: Dimension = Dimension.ENERGY,
     ) -> list[dict[str, Any]]:
         """Get the consumption profile of one or more points of delivery.
 
@@ -763,14 +705,14 @@ class NetzOOEeServiceAPI:
         InvalidJsonError
             The response is not valid JSON, e.g. the maintenance page ("Wartungsseite").
         APIError
-            Any other HTTP or connection error, a `dimension` that is no `ConsumptionsDimension` member, or a
-            `Pod` value that is neither a member of its enum nor a string.
+            Any other HTTP or connection error, a `dimension` that is no `Dimension` member, or a
+            `ConsumptionsProfilePod` value that is neither a member of its enum nor a string.
 
         Examples
         --------
-        >>> await client.consumptions_profile(
+        >>> await client.consumptions_profile_active(
         ...     pods=[
-        ...         Pod(
+        ...         ConsumptionsProfilePod(
         ...             contract_account_number="123456789012",
         ...             profile_type=ProfileType.ACTIVE_CURRENT,
         ...             best_available_granularity=Granularity.QUARTER_OF_AN_HOUR,
@@ -779,7 +721,7 @@ class NetzOOEeServiceAPI:
         ...             date_to="...",
         ...         ),
         ...     ],
-        ...     dimension=ConsumptionsDimension.ENERGY,
+        ...     dimension=Dimension.ENERGY,
         ... )
 
         """
@@ -810,7 +752,7 @@ class NetzOOEeServiceAPI:
                     }
                     for pod in pods
                 ],
-                "dimension": self._enum_value("dimension", dimension, ConsumptionsDimension),
+                "dimension": self._enum_value("dimension", dimension, Dimension),
             },
         )
 
