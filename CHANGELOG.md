@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!--start-->
 
+### Fixed
+
+- Fixed the failed login since the portal switched to Keycloak ([Issue #100][issue-100]).
+
+[issue-100]: https://github.com/superbox-dev/netzooe_eservice_api/issues/100
+
 ## [1.3.1] - 2026-11-14
 
 ### Security

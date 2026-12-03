@@ -7,6 +7,13 @@ from typing import Final
 
 ESERVICE_PORTAL: Final[str] = "https://eservice.netzooe.at"
 ESERVICE_PORTAL_API: Final[str] = f"{ESERVICE_PORTAL}/service/v1.0"
+# Page of the portal that Keycloak redirects to after the login, with the authorization code in the fragment.
+ESERVICE_PORTAL_REDIRECT_URI: Final[str] = f"{ESERVICE_PORTAL}/app/portal/dashboard"
+
+# Keycloak server of the portal login (OpenID Connect, authorization code flow with PKCE).
+KEYCLOAK_URL: Final[str] = "https://login.netzooe.at"
+KEYCLOAK_CLIENT_ID: Final[str] = "e-portal"
+KEYCLOAK_OIDC_URL: Final[str] = f"{KEYCLOAK_URL}/realms/ng/protocol/openid-connect"
 
 # Seconds until a request to the portal times out.
 API_DEFAULT_TIMEOUT: Final[int] = 30
