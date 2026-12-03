@@ -20,13 +20,11 @@ from aioresponses.core import RequestCall
 from syrupy import SnapshotAssertion
 from yarl import URL
 
+from netzooe_eservice_api.api import ConsumptionsProfilePod
 from netzooe_eservice_api.api import NetzOOEeServiceAPI
-from netzooe_eservice_api.api import Pod
-from netzooe_eservice_api.constants import COMMON_HEADERS
-from netzooe_eservice_api.constants import ConsentRequestsStatus
-from netzooe_eservice_api.constants import ConsentsStatus
-from netzooe_eservice_api.constants import ConsumptionsDimension
-from netzooe_eservice_api.constants import ConsumptionsProfilesBranch
+from netzooe_eservice_api.constants import Branch
+from netzooe_eservice_api.constants import ConsentStatus
+from netzooe_eservice_api.constants import Dimension
 from netzooe_eservice_api.constants import Granularity
 from netzooe_eservice_api.constants import ProfileType
 from netzooe_eservice_api.error import APIError
@@ -48,6 +46,10 @@ from tests.test_api_data import MOCK_NEW_XSRF
 from tests.test_api_data import MOCK_OTHER_URL
 from tests.test_api_data import MOCK_OUTSIDE_XSRF
 from tests.test_api_data import MOCK_POD
+from tests.test_api_data import MOCK_POD_DETAIL
+from tests.test_api_data import MOCK_POD_DETAIL_QUERY
+from tests.test_api_data import MOCK_POD_DETAIL_URL
+from tests.test_api_data import MOCK_POD_NUMBER
 from tests.test_api_data import MOCK_PROFILE_URL
 from tests.test_api_data import MOCK_SESSION_URL
 from tests.test_api_data import MOCK_TOKENS
@@ -171,28 +173,12 @@ async def create_logged_in_client(mock_api: aioresponses, /, *, repeat: bool | i
     return client
 
 
-async def test_headers() -> None:
-    """Test the headers contain the common headers, the content type and the current XSRF token."""
-    with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_client(mock_api)
-
-        assert client.headers == {**COMMON_HEADERS, "Content-Type": "application/json", "x-xsrf-token": ""}
-
-        await client.login()
-        assert client.headers["x-xsrf-token"] == MOCK_XSRF
-
-        await client.logout()
-        assert client.headers["x-xsrf-token"] == ""
-
-
 async def test_login(snapshot: SnapshotAssertion) -> None:
-    """Test the login starts the portal session with the access token, login and logout set and reset the token."""
+    """Test the login starts the portal session with the access token."""
     with aioresponses() as mock_api:
         client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
 
-        assert client.xsrf_token == MOCK_XSRF
         await client.logout()
-        assert client.xsrf_token == ""
 
         session_calls: list[RequestCall] = recorded_calls(mock_api, MOCK_SESSION_URL)
         assert session_calls[0].kwargs["headers"]["Authorization"] == f"Bearer {MOCK_ACCESS}"
@@ -237,7 +223,6 @@ async def test_login_failed(
 
         assert type(error.value) is exception
         assert str(error.value) == message
-        assert client.xsrf_token == ""
 
         assert mock_api.requests == snapshot
 
@@ -264,7 +249,6 @@ async def test_login_client_error(exception: Exception, message: str) -> None:
 
         assert type(error.value) is APIError
         assert str(error.value) == message
-        assert client.xsrf_token == ""
 
     assert await count_unclosed_sessions(scenario) == 0
 
@@ -362,7 +346,6 @@ async def test_login_token_request_failed(response: dict[str, Any], message: str
 
         assert type(error.value) is APIError
         assert str(error.value) == message
-        assert client.xsrf_token == ""
         assert recorded_calls(mock_api, MOCK_SESSION_URL) == []
 
     assert await count_unclosed_sessions(scenario) == 0
@@ -382,7 +365,6 @@ async def test_login_session_request_client_error() -> None:
 
         assert type(error.value) is APIError
         assert str(error.value) == "mocked error"
-        assert client.xsrf_token == ""
 
     assert await count_unclosed_sessions(scenario) == 0
 
@@ -408,7 +390,6 @@ async def test_login_session_request_failed(snapshot: SnapshotAssertion) -> None
 
         assert str(error.value) == "401 Unauthorized: No permission -- see authorization schemes"
         assert error.value.detail == "mocked body"
-        assert client.xsrf_token == ""
 
         assert mock_api.requests == snapshot
 
@@ -435,7 +416,6 @@ async def test_login_without_xsrf_cookie(headers: dict[str, str]) -> None:
             await client.login()
 
         assert str(error.value) == "The session response contains no XSRF token"
-        assert client.xsrf_token == ""
 
     assert await count_unclosed_sessions(scenario) == 0
 
@@ -460,12 +440,11 @@ async def test_login_redirect_not_followed(method: str, url: str) -> None:
 
         assert type(error.value) is APIError
         assert error.value.status == HTTPStatus.TEMPORARY_REDIRECT
-        assert client.xsrf_token == ""
         assert recorded_calls(mock_api, MOCK_OTHER_URL) == []
 
 
 async def test_login_after_failed_login() -> None:
-    """Test a login after a failed login is not answered with the result of the failed one."""
+    """Test a request after a failed login logs in again instead of taking the result of the failed one."""
     with aioresponses() as mock_api:
         mock_rejected_login(mock_api)
         mock_login(mock_api)
@@ -475,8 +454,13 @@ async def test_login_after_failed_login() -> None:
         with pytest.raises(AuthenticationError, match="401 Unauthorized"):
             await client.login()
 
-        await client.login()
-        assert client.xsrf_token == MOCK_XSRF
+        mock_api.get(MOCK_DASHBOARD_URL, status=200, payload={})
+
+        result: dict[str, Any] = await client.dashboard()
+        assert result == {}
+        assert [call.kwargs["headers"]["x-xsrf-token"] for call in recorded_calls(mock_api, MOCK_DASHBOARD_URL)] == [
+            MOCK_XSRF
+        ]
 
         mock_api.get(MOCK_LOGOUT_URL, status=200)
         await client.logout()
@@ -573,7 +557,6 @@ async def test_login_cancelled_caller() -> None:
         release.set()
         await waiting
 
-        assert client.xsrf_token == MOCK_XSRF
         assert login_count(mock_api) == 1
 
         await client.logout()
@@ -613,7 +596,6 @@ async def test_login_interrupted_by_logout(*, auto_login: bool, passed_session: 
 
             assert type(error.value) is APIError
             assert str(error.value) == "Logged out during the login"
-            assert client.xsrf_token == ""
             assert recorded_calls(mock_api, "/session") == []
             assert not session.closed
 
@@ -681,68 +663,13 @@ async def test_login_passed_session_closed(method: str, url: str, response: dict
         assert recorded_calls(mock_api, MOCK_DASHBOARD_URL) == []
 
 
-async def test_xsrf_token_set_from_outside() -> None:
-    """Test an XSRF token set from outside is discarded on a new own session, which has none of its cookies."""
-    with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_client(mock_api)
-        client.xsrf_token = MOCK_OUTSIDE_XSRF
-
-        mock_api.get(MOCK_DASHBOARD_URL, status=200, payload={})
-
-        result: dict[str, Any] = await client.dashboard()
-        assert result == {}
-
-        calls: list[RequestCall] = recorded_calls(mock_api, MOCK_DASHBOARD_URL)
-        assert calls[0].kwargs["headers"]["x-xsrf-token"] == MOCK_XSRF
-        assert login_count(mock_api) == 1
-
-        await client.logout()
-
-
-@pytest.mark.parametrize(
-    ("statuses", "tokens"),
-    [
-        ([200], [MOCK_OUTSIDE_XSRF]),
-        ([401, 200], [MOCK_OUTSIDE_XSRF, MOCK_XSRF]),
-    ],
-    ids=["token_accepted", "token_replaced_after_401"],
-)
-async def test_xsrf_token_set_from_outside_passed_session(statuses: list[int], tokens: list[str]) -> None:
-    """Test an XSRF token set from outside on a passed session is sent, and replaced by a login after a 401."""
-    with aioresponses() as mock_api:
-        create_client_mocks: NetzOOEeServiceAPI = await create_client(mock_api)
-        del create_client_mocks
-
-        for status in statuses:
-            mock_api.get(MOCK_DASHBOARD_URL, status=status, payload={})
-
-        async with ClientSession() as session:
-            client: NetzOOEeServiceAPI = NetzOOEeServiceAPI(
-                username=MOCK_USERNAME,
-                password=MOCK_CREDENTIAL,
-                session=session,
-            )
-            client.xsrf_token = MOCK_OUTSIDE_XSRF
-
-            result: dict[str, Any] = await client.dashboard()
-            assert result == {}
-
-            calls: list[RequestCall] = recorded_calls(mock_api, MOCK_DASHBOARD_URL)
-            assert [call.kwargs["headers"]["x-xsrf-token"] for call in calls] == tokens
-            assert login_count(mock_api) == len(statuses) - 1
-
-            await client.logout()
-
-
 async def test_logout_without_session() -> None:
-    """Test logout without a session sends no request and resets the XSRF token."""
+    """Test logout without a session sends no request."""
     with aioresponses() as mock_api:
         client: NetzOOEeServiceAPI = NetzOOEeServiceAPI(username=MOCK_USERNAME, password=MOCK_CREDENTIAL)
-        client.xsrf_token = MOCK_XSRF
 
         await client.logout()
 
-        assert client.xsrf_token == ""
         assert mock_api.requests == {}
 
 
@@ -755,7 +682,6 @@ async def test_logout_twice() -> None:
         await client.logout()
 
         assert len(recorded_calls(mock_api, MOCK_LOGOUT_URL)) == 1
-        assert client.xsrf_token == ""
 
 
 async def test_logout_failed() -> None:
@@ -773,7 +699,6 @@ async def test_logout_failed() -> None:
 
         assert str(error.value) == "500 Internal Server Error: Server got itself in trouble"
         assert error.value.detail == "mocked body"
-        assert client.xsrf_token == ""
 
     assert await count_unclosed_sessions(scenario) == 0
 
@@ -793,7 +718,6 @@ async def test_logout_client_error() -> None:
             await client.logout()
 
         assert str(error.value) == "mocked error"
-        assert client.xsrf_token == ""
 
     assert await count_unclosed_sessions(scenario) == 0
 
@@ -821,7 +745,6 @@ async def test_logout_during_request() -> None:
         release.set()
 
         assert await request == {}
-        assert client.xsrf_token == ""
 
         result: dict[str, Any] = await client.dashboard()
         assert result == {}
@@ -890,7 +813,6 @@ async def test_logout_closes_replacement_of_closed_passed_session() -> None:
             session=session,
         )
         await client.login()
-        assert client.xsrf_token == MOCK_XSRF
 
         await client.logout()
 
@@ -925,7 +847,6 @@ async def test_request_after_logout() -> None:
 
         result: dict[str, Any] = await client.dashboard()
         assert result == {}
-        assert client.xsrf_token == MOCK_XSRF
         assert login_count(mock_api) == logins + 1
 
         await client.logout()
@@ -949,9 +870,9 @@ async def test_request_relogin_after_401(snapshot: SnapshotAssertion) -> None:
 
 
 async def test_request_second_401() -> None:
-    """Test a second 401 response raises an authentication error."""
+    """Test a second 401 response raises an authentication error, the next request logs in again."""
     with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api, repeat=2)
+        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api, repeat=3)
         logins: int = login_count(mock_api)
 
         mock_api.get(MOCK_DASHBOARD_URL, status=401, repeat=2, payload={})
@@ -960,8 +881,13 @@ async def test_request_second_401() -> None:
             await client.dashboard()
 
         assert str(error.value) == "401 Unauthorized: No permission -- see authorization schemes"
-        assert client.xsrf_token == ""
         assert login_count(mock_api) == logins + 1
+
+        mock_api.get(MOCK_DASHBOARD_URL, status=200, payload={})
+
+        result: dict[str, Any] = await client.dashboard()
+        assert result == {}
+        assert login_count(mock_api) == logins + 2
 
         await client.logout()
 
@@ -978,7 +904,6 @@ async def test_request_relogin_rejected() -> None:
         with pytest.raises(AuthenticationError, match="401 Unauthorized"):
             await client.dashboard()
 
-        assert client.xsrf_token == ""
         assert len(recorded_calls(mock_api, MOCK_DASHBOARD_URL)) == 1
 
     assert await count_unclosed_sessions(scenario) == 0
@@ -1017,7 +942,6 @@ async def test_request_error_status_not_retried(status: int) -> None:
 
         assert type(error.value) is APIError
         assert error.value.status == status
-        assert client.xsrf_token == MOCK_XSRF
         assert len(recorded_calls(mock_api, MOCK_DASHBOARD_URL)) == 1
         assert login_count(mock_api) == 1
 
@@ -1052,7 +976,12 @@ async def test_request_relogin_once_for_concurrent_requests() -> None:
         assert results == [{}, {}]
 
         assert login_count(mock_api) == logins + 1
-        assert client.xsrf_token == MOCK_NEW_XSRF
+        assert [call.kwargs["headers"]["x-xsrf-token"] for call in recorded_calls(mock_api, MOCK_DASHBOARD_URL)] == [
+            MOCK_XSRF,
+            MOCK_XSRF,
+            MOCK_NEW_XSRF,
+            MOCK_NEW_XSRF,
+        ]
 
         await client.logout()
 
@@ -1145,7 +1074,7 @@ async def test_request_client_response_error_without_url() -> None:
     with aioresponses() as mock_api:
         mock_login(mock_api)
         mock_api.get(MOCK_LOGOUT_URL, status=200)
-        mock_api.get(f"{MOCK_API_URL}/contract-accounts/123/345", status=500, reason="Mocked Reason")
+        mock_api.get(MOCK_POD_DETAIL_URL, status=500, reason="Mocked Reason")
 
         async with ClientSession(raise_for_status=True) as session:
             client: NetzOOEeServiceAPI = NetzOOEeServiceAPI(
@@ -1155,7 +1084,7 @@ async def test_request_client_response_error_without_url() -> None:
             )
 
             with pytest.raises(APIError) as error:
-                await client.contract_accounts(business_partner_number="123", contract_account_number="345")
+                await client.dashboard_pod_detail(MOCK_POD_NUMBER)
 
             assert type(error.value) is APIError
             assert str(error.value) == "ClientResponseError: 500 Mocked Reason"
@@ -1194,8 +1123,6 @@ async def test_request_client_error_keeps_login() -> None:
 
         with pytest.raises(APIError, match="mocked error"):
             await client.dashboard()
-
-        assert client.xsrf_token == MOCK_XSRF
 
         result: dict[str, Any] = await client.dashboard()
         assert result == {}
@@ -1264,8 +1191,6 @@ async def test_request_cancelled() -> None:
 
         with pytest.raises(asyncio.CancelledError):
             await request
-
-        assert client.xsrf_token == MOCK_XSRF
 
         result: dict[str, Any] = await client.dashboard()
         assert result == {}
@@ -1390,6 +1315,7 @@ async def test_request_undecodable_body(status: int, exception: type[APIError]) 
         (NetzOOEeServiceAPI.dashboard, MOCK_DASHBOARD_URL, '"mocked"'),
         (NetzOOEeServiceAPI.consents, "https://eservice.netzooe.at/service/v1.0/consents", "{}"),
         (NetzOOEeServiceAPI.consents, "https://eservice.netzooe.at/service/v1.0/consents", "true"),
+        (lambda client: client.dashboard_pod_detail(MOCK_POD_NUMBER), MOCK_POD_DETAIL_URL, "[]"),
     ],
     ids=[
         "dashboard_list",
@@ -1398,6 +1324,7 @@ async def test_request_undecodable_body(status: int, exception: type[APIError]) 
         "dashboard_string",
         "consents_dict",
         "consents_bool",
+        "dashboard_pod_detail_list",
     ],
 )
 async def test_request_unexpected_json_shape(
@@ -1450,7 +1377,7 @@ async def test_post_logs_in_automatically() -> None:
             payload=[],
         )
 
-        result: list[dict[str, Any]] = await client.consumptions_profile(pods=[])
+        result: list[dict[str, Any]] = await client.consumptions_profile_active(pods=[])
         assert result == []
 
         calls: list[RequestCall] = recorded_calls(mock_api, "profile/active")
@@ -1468,7 +1395,7 @@ async def test_post_relogin_sends_new_token() -> None:
         mock_api.post(MOCK_PROFILE_URL, status=401, payload={})
         mock_api.post(MOCK_PROFILE_URL, status=200, payload=[])
 
-        result: list[dict[str, Any]] = await client.consumptions_profile(pods=[])
+        result: list[dict[str, Any]] = await client.consumptions_profile_active(pods=[])
         assert result == []
 
         calls: list[RequestCall] = recorded_calls(mock_api, "profile/active")
@@ -1486,7 +1413,7 @@ async def test_post_error() -> None:
         mock_api.post(MOCK_PROFILE_URL, status=500, body="mocked body")
 
         with pytest.raises(APIError) as error:
-            await client.consumptions_profile(pods=[])
+            await client.consumptions_profile_active(pods=[])
 
         assert error.value.status == HTTPStatus.INTERNAL_SERVER_ERROR
         assert error.value.detail == "mocked body"
@@ -1498,62 +1425,52 @@ async def test_post_error() -> None:
     ("request_method", "url"),
     [
         (
-            lambda client: client.dashboard_headers([]),
-            f"{MOCK_API_URL}/dashboard/headers",
-        ),
-        (
-            lambda client: client.consents([]),
+            lambda client: client.consents(status=[]),
             f"{MOCK_API_URL}/consents",
         ),
         (
-            lambda client: client.consent_requests([]),
-            f"{MOCK_API_URL}/consent-requests",
-        ),
-        (
-            lambda client: client.consumptions_profiles([], active_only=True),
+            lambda client: client.consumptions_profiles(branch=[], active_only=True),
             f"{MOCK_API_URL}/consumptions/profiles?activeOnly=true",
         ),
         (
-            lambda client: client.consumptions_profiles((ConsumptionsProfilesBranch.GAS,)),
+            lambda client: client.consumptions_profiles(branch=(Branch.GAS,)),
             f"{MOCK_API_URL}/consumptions/profiles?branch=GAS",
         ),
         (
-            lambda client: client.dashboard_headers({ConsumptionsProfilesBranch.ELECTRICITY}),
-            f"{MOCK_API_URL}/dashboard/headers?branch=STROM",
+            lambda client: client.consumptions_profiles(branch={Branch.ELECTRICITY}),
+            f"{MOCK_API_URL}/consumptions/profiles?branch=STROM",
         ),
         (
             lambda client: client.consumptions_profiles(
-                [ConsumptionsProfilesBranch.GAS, ConsumptionsProfilesBranch.GAS],
+                branch=[Branch.GAS, Branch.GAS],
             ),
             f"{MOCK_API_URL}/consumptions/profiles?branch=GAS",
         ),
         (
             lambda client: client.consumptions_profiles(
-                [ConsumptionsProfilesBranch.GAS, ConsumptionsProfilesBranch.ELECTRICITY],
+                branch=[Branch.GAS, Branch.ELECTRICITY],
                 active_only=True,
             ),
             f"{MOCK_API_URL}/consumptions/profiles?activeOnly=true",
         ),
         (
-            lambda client: client.consents(status for status in [ConsentsStatus.ACTIVE]),
+            lambda client: client.consents(status=(status for status in [ConsentStatus.ACTIVE])),
             f"{MOCK_API_URL}/consents?status=ACTIVE",
         ),
         (
-            lambda client: client.consent_requests(set()),
-            f"{MOCK_API_URL}/consent-requests",
+            lambda client: client.consents(status=set()),
+            f"{MOCK_API_URL}/consents",
         ),
     ],
     ids=[
-        "dashboard_headers_empty_list",
         "consents_empty_list",
-        "consent_requests_empty_list",
         "consumptions_profiles_empty_list_active_only",
         "consumptions_profiles_tuple",
-        "dashboard_headers_set",
+        "consumptions_profiles_set",
         "consumptions_profiles_duplicate_branch",
         "consumptions_profiles_multiple_branches_active_only",
         "consents_generator",
-        "consent_requests_empty_set",
+        "consents_empty_set",
     ],
 )
 async def test_filter_empty(
@@ -1577,23 +1494,23 @@ async def test_filter_empty(
     ("request_method", "message"),
     [
         (
-            lambda client: client.consents("ACTIVE"),
+            lambda client: client.consents(status="ACTIVE"),
             "Invalid value for status: 'ACTIVE'",
         ),
         (
-            lambda client: client.consent_requests(["CONFIRMED"]),
-            "Invalid value for status: 'CONFIRMED'",
+            lambda client: client.consents(status=["ACTIVE"]),
+            "Invalid value for status: 'ACTIVE'",
         ),
         (
-            lambda client: client.dashboard_headers("STROM"),
+            lambda client: client.consumptions_profiles(branch="STROM"),
             "Invalid value for branch: 'STROM'",
         ),
         (
-            lambda client: client.consumptions_profiles([ConsumptionsProfilesBranch.GAS, None]),
+            lambda client: client.consumptions_profiles(branch=[Branch.GAS, None]),
             "Invalid value for branch: None",
         ),
         (
-            lambda client: client.dashboard_headers(active_only="true"),
+            lambda client: client.consumptions_profiles(active_only="true"),
             "Invalid value for activeOnly: 'true'",
         ),
         (
@@ -1601,27 +1518,27 @@ async def test_filter_empty(
             "Invalid value for activeOnly: 1",
         ),
         (
-            lambda client: client.consumptions_profile([], dimension="ENERGY"),
+            lambda client: client.consumptions_profile_active([], dimension="ENERGY"),
             "Invalid value for dimension: 'ENERGY'",
         ),
         (
-            lambda client: client.consents(ConsentRequestsStatus.CONFIRMED),
-            "Invalid value for status: <ConsentRequestsStatus.CONFIRMED: 'CONFIRMED'>",
+            lambda client: client.consents(status=Branch.GAS),
+            "Invalid value for status: <Branch.GAS: 'GAS'>",
         ),
         (
-            lambda client: client.dashboard_headers(5),
+            lambda client: client.consumptions_profiles(branch=5),
             "Invalid value for branch: 5",
         ),
         (
-            lambda client: client.consumptions_profile([], dimension=Granularity.QUARTER_OF_AN_HOUR),
+            lambda client: client.consumptions_profile_active([], dimension=Granularity.QUARTER_OF_AN_HOUR),
             "Invalid value for dimension: <Granularity.QUARTER_OF_AN_HOUR: 'QUARTER_OF_AN_HOUR'>",
         ),
         (
-            lambda client: client.consumptions_profile([{**MOCK_POD, "profile_type": None}]),
+            lambda client: client.consumptions_profile_active([{**MOCK_POD, "profile_type": None}]),
             "Invalid value for profile_type: None",
         ),
         (
-            lambda client: client.consumptions_profile(
+            lambda client: client.consumptions_profile_active(
                 [{**MOCK_POD, "best_available_granularity": ProfileType.ACTIVE_CURRENT}],
             ),
             "Invalid value for best_available_granularity: <ProfileType.ACTIVE_CURRENT: 'ACTIVE_CURRENT'>",
@@ -1629,14 +1546,14 @@ async def test_filter_empty(
     ],
     ids=[
         "consents_string_status",
-        "consent_requests_string_status",
-        "dashboard_headers_string_branch",
+        "consents_string_status_list",
+        "consumptions_profiles_string_branch",
         "consumptions_profiles_none_branch",
-        "dashboard_headers_string_active_only",
+        "consumptions_profiles_string_active_only",
         "consumptions_profiles_int_active_only",
         "consumptions_profile_string_dimension",
         "consents_other_enum_status",
-        "dashboard_headers_int_branch",
+        "consumptions_profiles_int_branch",
         "consumptions_profile_other_enum_dimension",
         "consumptions_profile_none_profile_type",
         "consumptions_profile_other_enum_granularity",
@@ -1646,7 +1563,7 @@ async def test_parameter_invalid_enum_value(
     request_method: Callable[[NetzOOEeServiceAPI], Awaitable[Any]],
     message: str,
 ) -> None:
-    """Test a filter, dimension or `Pod` value that is no member of its enum raises an API error."""
+    """Test a filter, dimension or `ConsumptionsProfilePod` value that is no member of its enum raises an API error."""
     with aioresponses() as mock_api:
         client: NetzOOEeServiceAPI = await create_client(mock_api)
 
@@ -1673,48 +1590,47 @@ async def test_dashboard(snapshot: SnapshotAssertion) -> None:
         assert mock_api.requests == snapshot
 
 
-@pytest.mark.parametrize(
-    ("branch", "active_only", "url"),
-    [
-        (
-            None,
-            None,
-            "https://eservice.netzooe.at/service/v1.0/dashboard/headers",
-        ),
-        (
-            ConsumptionsProfilesBranch.ELECTRICITY,
-            True,
-            "https://eservice.netzooe.at/service/v1.0/dashboard/headers?branch=STROM&activeOnly=true",
-        ),
-        (
-            [
-                ConsumptionsProfilesBranch.ELECTRICITY,
-                ConsumptionsProfilesBranch.GAS,
-            ],
-            False,
-            "https://eservice.netzooe.at/service/v1.0/dashboard/headers?activeOnly=false",
-        ),
-    ],
-    ids=["no_filter", "single_branch_active_only", "multiple_branches_not_active_only"],
-)
-async def test_dashboard_headers(
-    *,
-    snapshot: SnapshotAssertion,
-    branch: ConsumptionsProfilesBranch | list[ConsumptionsProfilesBranch] | None,
-    active_only: bool | None,
-    url: str,
-) -> None:
-    """Test getting the dashboard headers with different branch and active filters."""
+async def test_dashboard_pod_detail(snapshot: SnapshotAssertion) -> None:
+    """Test getting the details of a point of delivery."""
     with aioresponses() as mock_api:
         client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
 
-        mock_api.get(url, status=200, payload=[])
+        mock_api.get(MOCK_POD_DETAIL_URL, status=200, payload=MOCK_POD_DETAIL)
 
-        result: list[dict[str, Any]] = await client.dashboard_headers(branch, active_only=active_only)
-        assert result == []
+        result: dict[str, Any] = await client.dashboard_pod_detail(MOCK_POD_NUMBER)
+        assert result == MOCK_POD_DETAIL
         await client.logout()
 
         assert mock_api.requests == snapshot
+
+
+async def test_dashboard_pod_detail_quoted() -> None:
+    """Test the meter point administration number is URL encoded."""
+    with aioresponses() as mock_api:
+        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
+
+        mock_api.get(f"{MOCK_API_URL}/dashboard/podDetail/AT1%2F2%3F3{MOCK_POD_DETAIL_QUERY}", status=200, payload={})
+
+        result: dict[str, Any] = await client.dashboard_pod_detail("AT1/2?3")
+        assert result == {}
+        await client.logout()
+
+
+async def test_dashboard_pod_detail_unknown() -> None:
+    """Test an unknown point of delivery raises the 500 of the portal."""
+    with aioresponses() as mock_api:
+        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
+
+        mock_api.get(MOCK_POD_DETAIL_URL, status=500, body="mocked body")
+
+        with pytest.raises(APIError) as error:
+            await client.dashboard_pod_detail(MOCK_POD_NUMBER)
+
+        assert type(error.value) is APIError
+        assert error.value.status == HTTPStatus.INTERNAL_SERVER_ERROR
+        assert error.value.detail == "mocked body"
+
+        await client.logout()
 
 
 @pytest.mark.parametrize(
@@ -1722,13 +1638,13 @@ async def test_dashboard_headers(
     [
         (
             [
-                ConsentsStatus.ACTIVE,
-                ConsentsStatus.ACTIVE_UNCHANGEABLE,
+                ConsentStatus.ACTIVE,
+                ConsentStatus.ACTIVE_UNCHANGEABLE,
             ],
             "https://eservice.netzooe.at/service/v1.0/consents?status=ACTIVE,ACTIVE_UNCHANGEABLE",
         ),
         (
-            ConsentsStatus.ACTIVE,
+            ConsentStatus.ACTIVE,
             "https://eservice.netzooe.at/service/v1.0/consents?status=ACTIVE",
         ),
         (
@@ -1740,7 +1656,7 @@ async def test_dashboard_headers(
 )
 async def test_consents(
     snapshot: SnapshotAssertion,
-    status: ConsentsStatus | list[ConsentsStatus] | None,
+    status: ConsentStatus | list[ConsentStatus] | None,
     url: str,
 ) -> None:
     """Test getting the consents with different status filters."""
@@ -1749,46 +1665,21 @@ async def test_consents(
 
         mock_api.get(url, status=200, payload=[])
 
-        result: list[dict[str, Any]] = await client.consents(status)
+        result: list[dict[str, Any]] = await client.consents(status=status)
         assert result == []
         await client.logout()
 
         assert mock_api.requests == snapshot
 
 
-@pytest.mark.parametrize(
-    ("status", "url"),
-    [
-        (
-            None,
-            "https://eservice.netzooe.at/service/v1.0/consent-requests",
-        ),
-        (
-            ConsentRequestsStatus.CONFIRMED,
-            "https://eservice.netzooe.at/service/v1.0/consent-requests?status=CONFIRMED",
-        ),
-        (
-            [
-                ConsentRequestsStatus.INITIAL,
-                ConsentRequestsStatus.SENT,
-            ],
-            "https://eservice.netzooe.at/service/v1.0/consent-requests?status=INITIAL,SENT",
-        ),
-    ],
-    ids=["no_status", "single_status", "multiple_statuses"],
-)
-async def test_consent_requests(
-    snapshot: SnapshotAssertion,
-    status: ConsentRequestsStatus | list[ConsentRequestsStatus] | None,
-    url: str,
-) -> None:
-    """Test getting the consent requests with different status filters."""
+async def test_consent_requests(snapshot: SnapshotAssertion) -> None:
+    """Test getting the consent requests."""
     with aioresponses() as mock_api:
         client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
 
-        mock_api.get(url, status=200, payload=[])
+        mock_api.get(f"{MOCK_API_URL}/consent-requests", status=200, payload=[])
 
-        result: list[dict[str, Any]] = await client.consent_requests(status)
+        result: list[dict[str, Any]] = await client.consent_requests()
         assert result == []
         await client.logout()
 
@@ -1803,7 +1694,7 @@ async def test_consent_requests(
             "https://eservice.netzooe.at/service/v1.0/consumptions/profiles",
         ),
         (
-            ConsumptionsProfilesBranch.ELECTRICITY,
+            Branch.ELECTRICITY,
             "https://eservice.netzooe.at/service/v1.0/consumptions/profiles?branch=STROM",
         ),
     ],
@@ -1811,7 +1702,7 @@ async def test_consent_requests(
 )
 async def test_consumptions_profiles(
     snapshot: SnapshotAssertion,
-    branch: ConsumptionsProfilesBranch | list[ConsumptionsProfilesBranch] | None,
+    branch: Branch | list[Branch] | None,
     url: str,
 ) -> None:
     """Test getting the consumption profiles with different branch filters."""
@@ -1820,7 +1711,7 @@ async def test_consumptions_profiles(
 
         mock_api.get(url, status=200, payload=[])
 
-        result: list[dict[str, Any]] = await client.consumptions_profiles(branch)
+        result: list[dict[str, Any]] = await client.consumptions_profiles(branch=branch)
         assert result == []
         await client.logout()
 
@@ -1839,7 +1730,7 @@ async def test_consumptions_profiles_active_only(snapshot: SnapshotAssertion) ->
         )
 
         result: list[dict[str, Any]] = await client.consumptions_profiles(
-            ConsumptionsProfilesBranch.ELECTRICITY,
+            branch=Branch.ELECTRICITY,
             active_only=True,
         )
         assert result == []
@@ -1848,79 +1739,12 @@ async def test_consumptions_profiles_active_only(snapshot: SnapshotAssertion) ->
         assert mock_api.requests == snapshot
 
 
-async def test_contract_account(snapshot: SnapshotAssertion) -> None:
-    """Test getting the contract account data."""
-    with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
-
-        mock_api.get("https://eservice.netzooe.at/service/v1.0/contract-accounts/123/345", status=200, payload={})
-
-        result: dict[str, Any] = await client.contract_accounts(
-            business_partner_number="123", contract_account_number="345"
-        )
-        assert result == {}
-        await client.logout()
-
-        assert mock_api.requests == snapshot
-
-
-async def test_contract_account_quoted() -> None:
-    """Test the path parameters of the contract account are URL encoded."""
-    with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
-
-        mock_api.get(
-            "https://eservice.netzooe.at/service/v1.0/contract-accounts/1%2F2/3%3F4",
-            status=200,
-            payload={},
-        )
-
-        result: dict[str, Any] = await client.contract_accounts(
-            business_partner_number="1/2", contract_account_number="3?4"
-        )
-        assert result == {}
-        await client.logout()
-
-
-async def test_contract_account_not_str() -> None:
-    """Test the path parameters of the contract account still accept values that are not strings."""
-    with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
-
-        mock_api.get("https://eservice.netzooe.at/service/v1.0/contract-accounts/123/345", status=200, payload={})
-
-        business_partner_number: Any = 123
-        contract_account_number: Any = 345
-
-        result: dict[str, Any] = await client.contract_accounts(
-            business_partner_number=business_partner_number,
-            contract_account_number=contract_account_number,
-        )
-        assert result == {}
-        await client.logout()
-
-
-async def test_contract_account_empty() -> None:
-    """Test empty path parameters of the contract account are sent and the 404 of the portal is raised."""
-    with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
-
-        mock_api.get(f"{MOCK_API_URL}/contract-accounts//", status=404, body="")
-
-        with pytest.raises(APIError) as error:
-            await client.contract_accounts(business_partner_number="", contract_account_number="")
-
-        assert error.value.status == HTTPStatus.NOT_FOUND
-
-        await client.logout()
-
-
 @pytest.mark.parametrize(
     ("pods", "dimension"),
     [
         (
             [
-                Pod(
+                ConsumptionsProfilePod(
                     contract_account_number="123",
                     energy_community_id="345",
                     profile_type="mocked-profile",
@@ -1930,11 +1754,11 @@ async def test_contract_account_empty() -> None:
                     date_to="2026-01-30",
                 ),
             ],
-            ConsumptionsDimension.ENERGY,
+            Dimension.ENERGY,
         ),
         (
             [
-                Pod(
+                ConsumptionsProfilePod(
                     contract_account_number="123",
                     profile_type="mocked-profile",
                     best_available_granularity="mocked-granularity",
@@ -1943,11 +1767,11 @@ async def test_contract_account_empty() -> None:
                     date_to="2026-01-30",
                 ),
             ],
-            ConsumptionsDimension.ENERGY,
+            Dimension.ENERGY,
         ),
         (
             [
-                Pod(
+                ConsumptionsProfilePod(
                     contract_account_number="123",
                     profile_type=ProfileType.ACTIVE_CURRENT,
                     best_available_granularity=Granularity.QUARTER_OF_AN_HOUR,
@@ -1956,11 +1780,11 @@ async def test_contract_account_empty() -> None:
                     date_to="2026-01-30",
                 ),
             ],
-            ConsumptionsDimension.POWER,
+            Dimension.POWER,
         ),
         (
             [
-                Pod(
+                ConsumptionsProfilePod(
                     contract_account_number="123",
                     energy_community_id=None,
                     profile_type=ProfileType.ACTIVE_CURRENT,
@@ -1969,7 +1793,7 @@ async def test_contract_account_empty() -> None:
                     date_from="2026-01-01",
                     date_to="2026-01-30",
                 ),
-                Pod(
+                ConsumptionsProfilePod(
                     contract_account_number="456",
                     energy_community_id="789",
                     profile_type=ProfileType.ACTIVE_CURRENT,
@@ -1979,15 +1803,15 @@ async def test_contract_account_empty() -> None:
                     date_to="2026-01-30",
                 ),
             ],
-            ConsumptionsDimension.ENERGY,
+            Dimension.ENERGY,
         ),
     ],
     ids=["energy_community_energy", "no_energy_community_energy", "enums_power", "multiple_pods_energy"],
 )
-async def test_consumptions_profile(
+async def test_consumptions_profile_active(
     snapshot: SnapshotAssertion,
-    pods: list[Pod],
-    dimension: ConsumptionsDimension,
+    pods: list[ConsumptionsProfilePod],
+    dimension: Dimension,
 ) -> None:
     """Test getting the consumption profile for points of delivery."""
     with aioresponses() as mock_api:
@@ -1999,7 +1823,7 @@ async def test_consumptions_profile(
             payload=[],
         )
 
-        result: list[dict[str, Any]] = await client.consumptions_profile(pods=pods, dimension=dimension)
+        result: list[dict[str, Any]] = await client.consumptions_profile_active(pods=pods, dimension=dimension)
         assert result == []
         await client.logout()
 

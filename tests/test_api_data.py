@@ -5,9 +5,10 @@
 
 import re
 from collections.abc import Mapping
+from typing import Any
 from typing import Final
 
-from netzooe_eservice_api.api import Pod
+from netzooe_eservice_api.api import ConsumptionsProfilePod
 from netzooe_eservice_api.constants import Granularity
 from netzooe_eservice_api.constants import ProfileType
 
@@ -48,10 +49,31 @@ MOCK_LOGOUT_URL: Final[str] = "https://eservice.netzooe.at/service/logout"
 MOCK_DASHBOARD_URL: Final[str] = "https://eservice.netzooe.at/service/v1.0/dashboard"
 MOCK_PROFILE_URL: Final[str] = "https://eservice.netzooe.at/service/v1.0/consumptions/profile/active"
 MOCK_API_URL: Final[str] = "https://eservice.netzooe.at/service/v1.0"
+MOCK_POD_NUMBER: Final[str] = "AT0031000000000000000000000000000"
+MOCK_POD_DETAIL_QUERY: Final[str] = "?initialOnly=false&includeMessages=false&includeFeatures=false"
+MOCK_POD_DETAIL_URL: Final[str] = f"{MOCK_API_URL}/dashboard/podDetail/{MOCK_POD_NUMBER}{MOCK_POD_DETAIL_QUERY}"
+# Shortened response of a point of delivery, with the keys the Home Assistant integration reads.
+MOCK_POD_DETAIL: Final[Mapping[str, Any]] = {
+    "meterPointAdministrationNumber": MOCK_POD_NUMBER,
+    "businessPartnerNumber": "test",
+    "branch": "STROM",
+    "synthProfile": "test",
+    "supplier": {"id": "test", "name": "test"},
+    "contracts": [
+        {
+            "contractNumber": "test",
+            "active": True,
+            "contractAccount": {"contractAccountNumber": "test"},
+            "lastReadingsResult": {"values": []},
+        },
+    ],
+    "trends": [],
+    "energyCommunityData": {"status": "test", "timeslices": []},
+}
 # Target of a mocked redirect on another host.
 MOCK_OTHER_URL: Final[str] = "https://other.invalid/target"
 
-MOCK_POD: Final[Pod] = Pod(
+MOCK_POD: Final[ConsumptionsProfilePod] = ConsumptionsProfilePod(
     contract_account_number="123",
     profile_type=ProfileType.ACTIVE_CURRENT,
     best_available_granularity=Granularity.QUARTER_OF_AN_HOUR,

@@ -23,22 +23,13 @@ async def main():
             session=session,
         )
 
-        # Get dashboard data
+        # Get dashboard data, e.g. the points of delivery
         dashboard: dict[str, Any] = await client.dashboard()
 
-        for dashboard_contract_accounts in dashboard["contractAccounts"]:
-            # Get contract accounts data
-            contract_accounts: dict[str, Any] = await client.contract_accounts(
-                business_partner_number=dashboard_contract_accounts["businessPartnerNumber"],
-                contract_account_number=dashboard_contract_accounts["contractAccountNumber"],
-            )
-
-        # Get a short overview of the active contract accounts, e.g. the meter point administration numbers
-        dashboard_headers: list[dict[str, Any]] = await client.dashboard_headers(active_only=True)
-
-        for dashboard_header in dashboard_headers:
-            for contract in dashboard_header["contracts"]:
-                print(contract["meterPointAdministrationNumber"])
+        for pod in dashboard["podList"]:
+            # Get the details of a point of delivery, e.g. contracts, readings, trends and energy communities
+            detail: dict[str, Any] = await client.dashboard_pod_detail(pod["pod"])
+            print(detail["meterPointAdministrationNumber"], detail["energyCommunityData"]["timeslices"])
 
 
 asyncio.run(main())
@@ -69,44 +60,43 @@ never followed, a redirect of the portal raises an `APIError` with its HTTP stat
 
 See the [API client](/api) for all parameters and return values.
 
-| Method                                                               | Portal endpoint                                                                       | Returns                                                                             |
-|----------------------------------------------------------------------|---------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| `dashboard()`                                                        | `GET /service/v1.0/dashboard`                                                         | Dashboard data, e.g. business partners and contract accounts                        |
-| `dashboard_headers(branch=None, *, active_only=None)`                | `GET /service/v1.0/dashboard/headers`                                                 | Short overview of the contract accounts with their contracts and points of delivery |
-| `contract_accounts(business_partner_number, contract_account_number)` | `GET /service/v1.0/contract-accounts/{businessPartnerNumber}/{contractAccountNumber}` | Data of a contract account                                                          |
-| `consents(status=None)`                                              | `GET /service/v1.0/consents`                                                          | Data sharing consents                                                               |
-| `consent_requests(status=None)`                                      | `GET /service/v1.0/consent-requests`                                                  | Data sharing consent requests, e.g. of energy communities                           |
-| `consumptions_profiles(branch=None, *, active_only=None)`            | `GET /service/v1.0/consumptions/profiles`                                             | Consumption profiles of all points of delivery                                      |
-| `consumptions_profile(pods, dimension=ConsumptionsDimension.ENERGY)` | `POST /service/v1.0/consumptions/profile/active`                                      | Measured values of one or more points of delivery in a time range                   |
+| Method                                                             | Portal endpoint                                  | Returns                                                                                 |
+|--------------------------------------------------------------------|--------------------------------------------------|-----------------------------------------------------------------------------------------|
+| `dashboard()`                                                      | `GET /service/v1.0/dashboard`                    | Dashboard data, e.g. business partners and points of delivery (`podList`)               |
+| `dashboard_pod_detail(meter_point_administration_number)`          | `GET /service/v1.0/dashboard/podDetail/{pod}`    | Details of a point of delivery, e.g. contracts, readings, trends and energy communities |
+| `consents(*, status=None)`                                         | `GET /service/v1.0/consents`                     | Data sharing consents                                                                   |
+| `consent_requests()`                                               | `GET /service/v1.0/consent-requests`             | Data sharing consent requests, e.g. of energy communities                               |
+| `consumptions_profiles(*, branch=None, active_only=None)`          | `GET /service/v1.0/consumptions/profiles`        | Consumption profiles of all points of delivery                                          |
+| `consumptions_profile_active(pods, *, dimension=Dimension.ENERGY)` | `POST /service/v1.0/consumptions/profile/active` | Measured values of one or more points of delivery in a time range                       |
 
 ### Parameters
 
-| Parameter                                            | Type                                                                                  | Description                                                                                                                           |
-|------------------------------------------------------|---------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| `branch`                                             | A `ConsumptionsProfilesBranch` member, an iterable of members (e.g. a list) or `None` | Only returns entries of these branches (`ELECTRICITY`, `GAS`). `None`, an empty list or both branches return all.                     |
-| `active_only`                                        | `bool` or `None`                                                                      | `True` only returns active contract accounts or points of delivery. `None` returns all.                                               |
-| `status` of `consents()`                             | A `ConsentsStatus` member, an iterable of members (e.g. a list) or `None`             | `REQUESTED`, `QR_CODE_SENT`, `ACTIVE`, `ACTIVE_UNCHANGEABLE`, `TIMEOUT`, `REVOKED`, `CONCLUDED`. `None` or an empty list returns all. |
-| `status` of `consent_requests()`                     | A `ConsentRequestsStatus` member, an iterable of members (e.g. a list) or `None`      | `INITIAL`, `SENT`, `CONFIRMED`, `REJECTED`, `TIMEOUT`. `None` or an empty list returns all.                                           |
-| `business_partner_number`, `contract_account_number` | `str`                                                                                 | Numbers from `dashboard()`.                                                                                                           |
-| `pods`                                               | `list[Pod]`                                                                           | Points of delivery and the time range to request, see [Consumption profile](#consumption-profile).                                    |
-| `dimension`                                          | `ConsumptionsDimension`                                                               | `ENERGY` (default), `POWER` or `VOLUME`.                                                                                              |
+| Parameter                           | Type                                                                     | Description                                                                                                                           |
+|-------------------------------------|--------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| `branch`                            | A `Branch` member, an iterable of members (e.g. a list) or `None`        | Only returns entries of these branches (`ELECTRICITY`, `GAS`). `None`, an empty list or both branches return all.                     |
+| `active_only`                       | `bool` or `None`                                                         | `True` only returns active points of delivery. `None` returns all.                                                                    |
+| `status`                            | A `ConsentStatus` member, an iterable of members (e.g. a list) or `None` | `REQUESTED`, `QR_CODE_SENT`, `ACTIVE`, `ACTIVE_UNCHANGEABLE`, `TIMEOUT`, `REVOKED`, `CONCLUDED`. `None` or an empty list returns all. |
+| `meter_point_administration_number` | `str`                                                                    | Meter point administration number (Zählpunktnummer), e.g. `pod` of `dashboard()["podList"]`.                                          |
+| `pods`                              | `list[ConsumptionsProfilePod]`                                           | Points of delivery and the time range to request, see [Consumption profile](#consumption-profile).                                    |
+| `dimension`                         | `Dimension`                                                              | `ENERGY` (default), `POWER` or `VOLUME`.                                                                                              |
 
 All enums and their values are listed under [Constants](/constants).
 
 ## Consumption profile
 
-`consumptions_profile()` takes a list of [`Pod`](/types#pod) dictionaries. The values for `profile_type` and
-`best_available_granularity` can be taken from `consumptions_profiles()`.
+`consumptions_profile_active()` takes a list of [`ConsumptionsProfilePod`](/types#consumptionsprofilepod)
+dictionaries. The values for `profile_type` and `best_available_granularity` can be taken from `profileType` and
+`granularity` of the profiles in `consumptions_profiles()` or `dashboard_pod_detail()`.
 
 ```python
-from netzooe_eservice_api import ConsumptionsDimension
+from netzooe_eservice_api import ConsumptionsProfilePod
+from netzooe_eservice_api import Dimension
 from netzooe_eservice_api import Granularity
-from netzooe_eservice_api import Pod
 from netzooe_eservice_api import ProfileType
 
-profile: list[dict[str, Any]] = await client.consumptions_profile(
+profile: list[dict[str, Any]] = await client.consumptions_profile_active(
     pods=[
-        Pod(
+        ConsumptionsProfilePod(
             contract_account_number="123456789012",
             profile_type=ProfileType.ACTIVE_CURRENT,
             best_available_granularity=Granularity.QUARTER_OF_AN_HOUR,
@@ -115,9 +105,29 @@ profile: list[dict[str, Any]] = await client.consumptions_profile(
             date_to="2026-01-31",
         ),
     ],
-    dimension=ConsumptionsDimension.ENERGY,
+    dimension=Dimension.ENERGY,
 )
 ```
+
+## Migration from 1.x
+
+Since the migration of the portal in December 2026, its data is organized by point of delivery. The removed
+endpoints answer with 404, so version 2.0 removed their methods. The names follow the portal endpoints and fields:
+
+| 1.x                                                                   | 2.0                                                                                            |
+|-----------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| `dashboard()["contractAccounts"]`                                     | `dashboard()["podList"]`                                                                       |
+| `contract_accounts(business_partner_number, contract_account_number)` | `dashboard_pod_detail(meter_point_administration_number)`, the contracts are under `contracts` |
+| `contract_accounts(...)["contracts"][...]["energyCommunityData"]`     | `dashboard_pod_detail(...)["energyCommunityData"]`                                             |
+| `dashboard_headers(branch, active_only=...)`                          | `dashboard()["podList"]`, each entry has `branch` and `podActive`                              |
+| `consent_requests(status)`, `ConsentRequestsStatus`                   | `consent_requests()`, the portal has no status filter anymore                                  |
+| `consumptions_profile(pods, dimension)`                               | `consumptions_profile_active(pods, dimension=...)`                                             |
+| `consents(status)`, `consumptions_profiles(branch)`                   | `consents(status=...)`, `consumptions_profiles(branch=...)`                                    |
+| `Pod`                                                                 | `ConsumptionsProfilePod`                                                                       |
+| `ConsentsStatus`                                                      | `ConsentStatus`                                                                                |
+| `ConsumptionsProfilesBranch`                                          | `Branch`                                                                                       |
+| `ConsumptionsDimension`                                               | `Dimension`                                                                                    |
+| `xsrf_token`, `headers`                                               | Removed, the client handles the login itself                                                   |
 
 ## Errors
 

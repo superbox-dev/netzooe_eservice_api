@@ -25,7 +25,7 @@ COMMON_HEADERS: Final[dict[str, str]] = {
 }
 
 
-class ConsentsStatus(Enum):
+class ConsentStatus(Enum):
     """Status of a data sharing consent, used by `NetzOOEeServiceAPI.consents()`."""
 
     REQUESTED = "REQUESTED"
@@ -37,32 +37,22 @@ class ConsentsStatus(Enum):
     CONCLUDED = "CONCLUDED"
 
 
-class ConsentRequestsStatus(Enum):
-    """Status of a data sharing consent request, used by `NetzOOEeServiceAPI.consent_requests()`."""
-
-    INITIAL = "INITIAL"
-    SENT = "SENT"
-    CONFIRMED = "CONFIRMED"
-    REJECTED = "REJECTED"
-    TIMEOUT = "TIMEOUT"
-
-
-class ConsumptionsProfilesBranch(Enum):
-    """Branch, used by `NetzOOEeServiceAPI.consumptions_profiles()` and `NetzOOEeServiceAPI.dashboard_headers()`."""
+class Branch(Enum):
+    """Branch, used by `NetzOOEeServiceAPI.consumptions_profiles()`."""
 
     ELECTRICITY = "STROM"
     GAS = "GAS"
 
 
 class SynthProfile(Enum):
-    """Type of a synthetic load profile."""
+    """Type of a synthetic load profile, field `synthProfile` of `NetzOOEeServiceAPI.dashboard_pod_detail()`."""
 
     HOUSEHOLD = "Haushalt"
     PHOTOVOLTAICS = "Photovoltaik"
 
 
-class ConsumptionsDimension(Enum):
-    """Measurement dimension, used by `NetzOOEeServiceAPI.consumptions_profile()`."""
+class Dimension(Enum):
+    """Measurement dimension, used by `NetzOOEeServiceAPI.consumptions_profile_active()`."""
 
     ENERGY = "ENERGY"
     POWER = "POWER"
@@ -70,7 +60,7 @@ class ConsumptionsDimension(Enum):
 
 
 class Granularity(Enum):
-    """Granularity of the measured values, used by `Pod`."""
+    """Granularity of the measured values, used by `ConsumptionsProfilePod`."""
 
     QUARTER_OF_AN_HOUR = "QUARTER_OF_AN_HOUR"
     HOUR = "HOUR"
@@ -80,7 +70,7 @@ class Granularity(Enum):
 
 
 class ProfileType(Enum):
-    """Type of a consumption profile, used by `Pod`."""
+    """Type of a consumption profile, used by `ConsumptionsProfilePod`."""
 
     ACTIVE_CURRENT = "ACTIVE_CURRENT"
     REACTIVE_CURRENT = "REACTIVE_CURRENT"

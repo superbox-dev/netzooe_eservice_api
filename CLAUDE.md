@@ -74,8 +74,8 @@ Before finishing a change, run `ruff format`, `lint.sh` and `pytest`, in this or
 
 - `constants.py`: URLs, headers and enums, enum values are the exact strings the portal expects
 - `api.py`: `NetzOOEeServiceAPI` and its request types (`TypedDict`s)
-  - login: `POST /service/j_security_check`, then `GET /service/v1.0/session` sets the `XSRF-TOKEN` cookie, sent as
-    `x-xsrf-token` header
+  - login: Keycloak login form (`login.netzooe.at`, authorization code flow with PKCE), then
+    `GET /service/v1.0/session` with the access token sets the `XSRF-TOKEN` cookie, sent as `x-xsrf-token` header
   - one central request method logs in lazily, retries once after re-login on `401` and maps all errors to the
     package's exceptions
   - a passed `session` is never closed, an own session is closed on logout and on errors
