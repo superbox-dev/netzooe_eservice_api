@@ -51,6 +51,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -60,23 +110,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -136,6 +187,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -145,23 +246,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -221,6 +323,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -230,23 +382,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -306,6 +459,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -315,23 +518,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -391,6 +595,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -400,23 +654,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -476,6 +731,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -485,23 +790,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -540,6 +846,7 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -548,24 +855,27 @@
       ),
     ]),
     tuple(
-      'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -608,6 +918,53 @@
         }),
       ),
     ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
   })
 # ---
 # name: test_consumptions_profile[enums_power]
@@ -641,6 +998,7 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -649,24 +1007,27 @@
       ),
     ]),
     tuple(
-      'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -708,6 +1069,53 @@
         }),
       ),
     ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
   })
 # ---
 # name: test_consumptions_profile[multiple_pods_energy]
@@ -741,6 +1149,7 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -749,24 +1158,27 @@
       ),
     ]),
     tuple(
-      'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -819,6 +1231,53 @@
         }),
       ),
     ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
   })
 # ---
 # name: test_consumptions_profile[no_energy_community_energy]
@@ -852,6 +1311,7 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -860,24 +1320,27 @@
       ),
     ]),
     tuple(
-      'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -914,6 +1377,53 @@
                 'type': 'mocked-profile',
               }),
             ]),
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -973,6 +1483,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -982,23 +1542,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1058,6 +1619,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -1067,23 +1678,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1143,6 +1755,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -1152,23 +1814,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1228,6 +1891,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -1237,23 +1950,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1313,6 +2027,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -1322,23 +2086,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1398,6 +2163,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -1407,23 +2222,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1483,6 +2299,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -1492,23 +2358,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1568,6 +2435,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -1577,23 +2494,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1632,6 +2550,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -1641,23 +2609,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1668,24 +2637,49 @@
 # name: test_login_failed[bad_request]
   dict({
     tuple(
-      'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1696,24 +2690,49 @@
 # name: test_login_failed[unauthorized]
   dict({
     tuple(
-      'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1734,8 +2753,36 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1743,85 +2790,17 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
-          'headers': dict({
-            'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
-            'User-Agent': 'Mozilla/5.0',
-            'client-id': 'netzonline',
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
           }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
-          }),
-          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
-        }),
-      ),
-    ]),
-  })
-# ---
-# name: test_login_still_logged_in
-  dict({
-    tuple(
-      'GET',
-      URL('https://eservice.netzooe.at/service/logout'),
-    ): list([
-      RequestCall(
-        args=tuple(
-        ),
-        kwargs=dict({
-          'allow_redirects': False,
-          'headers': dict({
-            'Accept': 'application/json, text/plain, */*',
-            'User-Agent': 'Mozilla/5.0',
-            'client-id': 'netzonline',
-          }),
-          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
-        }),
-      ),
-      RequestCall(
-        args=tuple(
-        ),
-        kwargs=dict({
-          'allow_redirects': False,
-          'headers': dict({
-            'Accept': 'application/json, text/plain, */*',
-            'User-Agent': 'Mozilla/5.0',
-            'client-id': 'netzonline',
-          }),
-          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
-        }),
-      ),
-    ]),
-    tuple(
-      'GET',
-      URL('https://eservice.netzooe.at/service/v1.0/session'),
-    ): list([
-      RequestCall(
-        args=tuple(
-        ),
-        kwargs=dict({
-          'allow_redirects': False,
-          'headers': dict({
-            'Accept': 'application/json, text/plain, */*',
-            'User-Agent': 'Mozilla/5.0',
-            'client-id': 'netzonline',
-          }),
-          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
-        }),
-      ),
-      RequestCall(
-        args=tuple(
-        ),
-        kwargs=dict({
-          'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
@@ -1833,61 +2812,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
-          }),
-          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
-        }),
-      ),
-      RequestCall(
-        args=tuple(
-        ),
-        kwargs=dict({
-          'allow_redirects': False,
-          'data': None,
-          'headers': dict({
-            'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
-            'User-Agent': 'Mozilla/5.0',
-            'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
-          }),
-          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
-        }),
-      ),
-      RequestCall(
-        args=tuple(
-        ),
-        kwargs=dict({
-          'allow_redirects': False,
-          'data': None,
-          'headers': dict({
-            'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
-            'User-Agent': 'Mozilla/5.0',
-            'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -1947,6 +2889,56 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -1956,23 +2948,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -2048,6 +3041,7 @@
           'allow_redirects': False,
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
           }),
@@ -2059,6 +3053,95 @@
         ),
         kwargs=dict({
           'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'Authorization': 'Bearer mocked-access-token',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'GET',
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/auth?client_id=e-portal&code_challenge=8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI&code_challenge_method=S256&redirect_uri=https://eservice.netzooe.at/app/portal/dashboard&response_mode=fragment&response_type=code&scope=openid'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'params': dict({
+            'client_id': 'e-portal',
+            'code_challenge': '8LVuTIvSMQ5NxhHsRh6TSVfUOYsMf2uWzVpnySfh2iI',
+            'code_challenge_method': 'S256',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+            'response_mode': 'fragment',
+            'response_type': 'code',
+            'scope': 'openid',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+    ]),
+    tuple(
+      'POST',
+      URL('https://login.netzooe.at/realms/ng/login-actions/authenticate?session_code=mocked'),
+    ): list([
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
+          'headers': dict({
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0',
+            'client-id': 'netzonline',
+          }),
+          'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
+        }),
+      ),
+      RequestCall(
+        args=tuple(
+        ),
+        kwargs=dict({
+          'allow_redirects': False,
+          'data': dict({
+            'password': 'test',
+            'username': 'test',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
             'User-Agent': 'Mozilla/5.0',
@@ -2070,23 +3153,24 @@
     ]),
     tuple(
       'POST',
-      URL('https://eservice.netzooe.at/service/j_security_check'),
+      URL('https://login.netzooe.at/realms/ng/protocol/openid-connect/token'),
     ): list([
       RequestCall(
         args=tuple(
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),
@@ -2096,16 +3180,17 @@
         ),
         kwargs=dict({
           'allow_redirects': False,
-          'data': None,
+          'data': dict({
+            'client_id': 'e-portal',
+            'code': 'mocked-code',
+            'code_verifier': 'mocked-random',
+            'grant_type': 'authorization_code',
+            'redirect_uri': 'https://eservice.netzooe.at/app/portal/dashboard',
+          }),
           'headers': dict({
             'Accept': 'application/json, text/plain, */*',
-            'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0',
             'client-id': 'netzonline',
-          }),
-          'json': dict({
-            'j_password': 'test',
-            'j_username': 'test',
           }),
           'timeout': ClientTimeout(total=30, connect=None, sock_read=None, sock_connect=None, ceil_threshold=5),
         }),

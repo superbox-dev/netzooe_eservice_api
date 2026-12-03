@@ -49,18 +49,21 @@ asyncio.run(main())
 All methods of `NetzOOEeServiceAPI` are asynchronous. The client logs in automatically on the first request and
 logs in again once if the session has expired. The data methods return the raw JSON response of the portal.
 
+The client logs in with the login form of the portal (Keycloak at `login.netzooe.at`), like a browser. Only the login
+with username and password is supported, not the login with Google, Facebook, Apple or ID Austria.
+
 A passed `aiohttp` `ClientSession` is never closed by the client. Without a passed session, the client creates its
 own and closes it on `logout()` and if a login fails. Every request times out after 30 seconds (`API_DEFAULT_TIMEOUT`),
 also with a passed session.
 
-The cookies of the portal are removed from a passed session on `logout()` and if a login fails, so the login does not
-stay in a session that is shared with other code. Redirects are never followed, a redirect of the portal raises an
-`APIError` with its HTTP status.
+The cookies of the portal are removed from a passed session on `logout()` and if a login fails, the cookies of the
+login server after each login, so the login does not stay in a session that is shared with other code. Redirects are
+never followed, a redirect of the portal raises an `APIError` with its HTTP status.
 
-| Method     | Portal endpoint                                                    | Description                                                                                                                                                             |
-|------------|--------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `login()`  | `POST /service/j_security_check`, then `GET /service/v1.0/session` | Logs in and gets a new XSRF token. Optional, the client logs in automatically.                                                                                          |
-| `logout()` | `GET /service/logout`                                              | Logs out and resets the XSRF token. A running login is cancelled and raises an `APIError`. A session created by the client is closed, a passed session is never closed. |
+| Method     | Portal endpoint                                                          | Description                                                                                                                                                             |
+|------------|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `login()`  | Keycloak login form and token endpoint, then `GET /service/v1.0/session` | Logs in and gets a new XSRF token. Optional, the client logs in automatically.                                                                                          |
+| `logout()` | `GET /service/logout`                                                    | Logs out and resets the XSRF token. A running login is cancelled and raises an `APIError`. A session created by the client is closed, a passed session is never closed. |
 
 ## Endpoints
 

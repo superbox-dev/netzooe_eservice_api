@@ -3,17 +3,24 @@
 """Asynchronous client for the Netz OÖ eService API."""
 
 import asyncio
+import hashlib
+import re
+import secrets
+from base64 import urlsafe_b64encode
 from collections.abc import Iterable
 from contextlib import suppress
 from enum import Enum
 from http import HTTPStatus
+from json import loads
 from json.decoder import JSONDecodeError
 from typing import Any
 from typing import Final
 from typing import Literal
 from typing import NotRequired
 from typing import TypedDict
+from urllib.parse import parse_qs
 from urllib.parse import quote
+from urllib.parse import urlsplit
 
 from aiohttp import ClientError
 from aiohttp import ClientResponseError
@@ -25,6 +32,10 @@ from netzooe_eservice_api.constants import API_DEFAULT_TIMEOUT
 from netzooe_eservice_api.constants import COMMON_HEADERS
 from netzooe_eservice_api.constants import ESERVICE_PORTAL
 from netzooe_eservice_api.constants import ESERVICE_PORTAL_API
+from netzooe_eservice_api.constants import ESERVICE_PORTAL_REDIRECT_URI
+from netzooe_eservice_api.constants import KEYCLOAK_CLIENT_ID
+from netzooe_eservice_api.constants import KEYCLOAK_OIDC_URL
+from netzooe_eservice_api.constants import KEYCLOAK_URL
 from netzooe_eservice_api.constants import ConsentRequestsStatus
 from netzooe_eservice_api.constants import ConsentsStatus
 from netzooe_eservice_api.constants import ConsumptionsDimension
@@ -41,6 +52,11 @@ type _JSONResponse = dict[str, Any] | list[dict[str, Any]]
 _TIMEOUT: Final[ClientTimeout] = ClientTimeout(total=API_DEFAULT_TIMEOUT)
 # Host of the portal, its cookies are removed from a passed session on logout.
 _PORTAL_HOST: Final[str] = ESERVICE_PORTAL.removeprefix("https://")
+# Host of the login server, its cookies are removed from the session after each login.
+_LOGIN_HOST: Final[str] = KEYCLOAK_URL.removeprefix("https://")
+
+# The login page embeds the URL of its form as JSON in the context of its Keycloak theme.
+_LOGIN_ACTION_PATTERN: Final[re.Pattern[str]] = re.compile(r'"loginAction"\s*:\s*("(?:[^"\\]|\\.)*")')
 
 
 class Pod(TypedDict):
@@ -132,16 +148,17 @@ class NetzOOEeServiceAPI:
     async def login(self) -> None:
         """Log in to the eService portal and get a new XSRF token.
 
+        The client logs in with the login form of the portal (Keycloak), like a browser.
         Calling this method is optional, the client logs in automatically on the first request.
         Concurrent calls and automatic logins share one login and its result.
-        If the session is still logged in, the client logs out and logs in again.
 
         Raises
         ------
         AuthenticationError
-            The credentials were rejected (HTTP 401).
+            The credentials were rejected.
         APIError
-            Any other HTTP or connection error, or the session response contains no XSRF token.
+            Any other HTTP or connection error, the login server answered unexpectedly, or the session response
+            contains no XSRF token.
 
         """
         if self._login_task is None or self._login_task.done():
@@ -195,24 +212,18 @@ class NetzOOEeServiceAPI:
         return self._session
 
     async def _authenticate(self, session: ClientSession, /) -> None:
-        status: int = await self._post_credentials(session)
+        try:
+            access_token: str = await self._get_access_token(session)
+        finally:
+            # The session of the login server is not needed anymore, a later login shows the login form again.
+            session.cookie_jar.clear_domain(_LOGIN_HOST)
 
-        # The portal answers 404 if the session is still logged in.
-        if status == HTTPStatus.NOT_FOUND:
-            async with session.get(
-                f"{ESERVICE_PORTAL}/service/logout", headers=COMMON_HEADERS, timeout=_TIMEOUT, allow_redirects=False
-            ):
-                pass
-
-            status = await self._post_credentials(session)
-
-        if status == HTTPStatus.UNAUTHORIZED:
-            raise AuthenticationError(status=HTTPStatus.UNAUTHORIZED)
-        if status != HTTPStatus.OK:
-            raise APIError(status=status)
-
+        # The access token starts the session of the portal, the requests use its cookies and the XSRF token.
         async with session.get(
-            f"{ESERVICE_PORTAL_API}/session", headers=COMMON_HEADERS, timeout=_TIMEOUT, allow_redirects=False
+            f"{ESERVICE_PORTAL_API}/session",
+            headers={**COMMON_HEADERS, "Authorization": f"Bearer {access_token}"},
+            timeout=_TIMEOUT,
+            allow_redirects=False,
         ) as resp:
             if resp.status != HTTPStatus.OK:
                 raise APIError(await resp.text(errors="replace"), status=resp.status)
@@ -223,22 +234,104 @@ class NetzOOEeServiceAPI:
 
             self.xsrf_token = cookie.value
 
-    async def _post_credentials(self, session: ClientSession, /) -> int:
-        async with session.post(
-            f"{ESERVICE_PORTAL}/service/j_security_check",
-            json={
-                "j_username": self._username,
-                "j_password": self._password,
+    async def _get_access_token(self, session: ClientSession, /) -> str:
+        # Authorization code flow, the client of the portal requires PKCE and allows no direct password grant.
+        code_verifier: str = secrets.token_urlsafe(64)
+        code_challenge: str = urlsafe_b64encode(hashlib.sha256(code_verifier.encode()).digest()).decode().rstrip("=")
+
+        async with session.get(
+            f"{KEYCLOAK_OIDC_URL}/auth",
+            params={
+                "client_id": KEYCLOAK_CLIENT_ID,
+                "redirect_uri": ESERVICE_PORTAL_REDIRECT_URI,
+                "response_mode": "fragment",
+                "response_type": "code",
+                "scope": "openid",
+                "code_challenge": code_challenge,
+                "code_challenge_method": "S256",
             },
-            headers={
-                **COMMON_HEADERS,
-                "Content-Type": "application/json",
-            },
+            headers=COMMON_HEADERS,
             timeout=_TIMEOUT,
-            # The portal never redirects, a redirect would send the credentials to its target.
             allow_redirects=False,
         ) as resp:
-            return resp.status
+            if resp.status != HTTPStatus.OK:
+                raise APIError(await resp.text(errors="replace"), status=resp.status)
+
+            login_action: str = self._login_action(await resp.text(errors="replace"))
+
+        code: str = await self._post_credentials(session, login_action)
+
+        async with session.post(
+            f"{KEYCLOAK_OIDC_URL}/token",
+            data={
+                "client_id": KEYCLOAK_CLIENT_ID,
+                "grant_type": "authorization_code",
+                "code": code,
+                "redirect_uri": ESERVICE_PORTAL_REDIRECT_URI,
+                "code_verifier": code_verifier,
+            },
+            headers=COMMON_HEADERS,
+            timeout=_TIMEOUT,
+            allow_redirects=False,
+        ) as resp:
+            if resp.status != HTTPStatus.OK:
+                raise APIError(await resp.text(errors="replace"), status=resp.status)
+
+            tokens: Any = None
+
+            with suppress(JSONDecodeError, ContentTypeError, UnicodeDecodeError):
+                tokens = await resp.json()
+
+        access_token: Any = tokens.get("access_token") if isinstance(tokens, dict) else None
+
+        if not isinstance(access_token, str) or not access_token:
+            message: str = "The token response contains no access token"
+            raise APIError(message)
+
+        return access_token
+
+    @staticmethod
+    def _login_action(page: str, /) -> str:
+        """Return the URL of the login form of the login page."""
+        match: re.Match[str] | None = _LOGIN_ACTION_PATTERN.search(page)
+
+        if match is None:
+            message: str = "The login page contains no login form"
+            raise APIError(message)
+
+        url: str = loads(match.group(1))
+
+        # The credentials are only sent to the login server.
+        if not url.startswith(f"{KEYCLOAK_URL}/"):
+            message = "The login form points to an unexpected host"
+            raise APIError(message)
+
+        return url
+
+    async def _post_credentials(self, session: ClientSession, url: str, /) -> str:
+        """Send the credentials to the login form and return the authorization code of its redirect."""
+        async with session.post(
+            url,
+            data={"username": self._username, "password": self._password},
+            headers=COMMON_HEADERS,
+            timeout=_TIMEOUT,
+            # The redirect to the portal is only read, it carries the authorization code.
+            allow_redirects=False,
+        ) as resp:
+            # The login server shows the login page again if the credentials are wrong.
+            if resp.status == HTTPStatus.OK:
+                raise AuthenticationError(status=HTTPStatus.UNAUTHORIZED)
+
+            if resp.status != HTTPStatus.FOUND:
+                raise APIError(status=resp.status)
+
+            location: str = resp.headers.get("Location", "")
+
+        if not (codes := parse_qs(urlsplit(location).fragment).get("code")):
+            message: str = "The login response contains no authorization code"
+            raise APIError(message)
+
+        return codes[0]
 
     async def _close_session(self) -> None:
         # The token belongs to the closed session, the next request has to log in again.
