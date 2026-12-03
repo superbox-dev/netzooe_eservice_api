@@ -22,7 +22,6 @@ from yarl import URL
 
 from netzooe_eservice_api.api import ConsumptionsProfilePod
 from netzooe_eservice_api.api import NetzOOEeServiceAPI
-from netzooe_eservice_api.constants import COMMON_HEADERS
 from netzooe_eservice_api.constants import Branch
 from netzooe_eservice_api.constants import ConsentStatus
 from netzooe_eservice_api.constants import Dimension
@@ -174,28 +173,12 @@ async def create_logged_in_client(mock_api: aioresponses, /, *, repeat: bool | i
     return client
 
 
-async def test_headers() -> None:
-    """Test the headers contain the common headers, the content type and the current XSRF token."""
-    with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_client(mock_api)
-
-        assert client.headers == {**COMMON_HEADERS, "Content-Type": "application/json", "x-xsrf-token": ""}
-
-        await client.login()
-        assert client.headers["x-xsrf-token"] == MOCK_XSRF
-
-        await client.logout()
-        assert client.headers["x-xsrf-token"] == ""
-
-
 async def test_login(snapshot: SnapshotAssertion) -> None:
-    """Test the login starts the portal session with the access token, login and logout set and reset the token."""
+    """Test the login starts the portal session with the access token."""
     with aioresponses() as mock_api:
         client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
 
-        assert client.xsrf_token == MOCK_XSRF
         await client.logout()
-        assert client.xsrf_token == ""
 
         session_calls: list[RequestCall] = recorded_calls(mock_api, MOCK_SESSION_URL)
         assert session_calls[0].kwargs["headers"]["Authorization"] == f"Bearer {MOCK_ACCESS}"
@@ -240,7 +223,6 @@ async def test_login_failed(
 
         assert type(error.value) is exception
         assert str(error.value) == message
-        assert client.xsrf_token == ""
 
         assert mock_api.requests == snapshot
 
@@ -267,7 +249,6 @@ async def test_login_client_error(exception: Exception, message: str) -> None:
 
         assert type(error.value) is APIError
         assert str(error.value) == message
-        assert client.xsrf_token == ""
 
     assert await count_unclosed_sessions(scenario) == 0
 
@@ -365,7 +346,6 @@ async def test_login_token_request_failed(response: dict[str, Any], message: str
 
         assert type(error.value) is APIError
         assert str(error.value) == message
-        assert client.xsrf_token == ""
         assert recorded_calls(mock_api, MOCK_SESSION_URL) == []
 
     assert await count_unclosed_sessions(scenario) == 0
@@ -385,7 +365,6 @@ async def test_login_session_request_client_error() -> None:
 
         assert type(error.value) is APIError
         assert str(error.value) == "mocked error"
-        assert client.xsrf_token == ""
 
     assert await count_unclosed_sessions(scenario) == 0
 
@@ -411,7 +390,6 @@ async def test_login_session_request_failed(snapshot: SnapshotAssertion) -> None
 
         assert str(error.value) == "401 Unauthorized: No permission -- see authorization schemes"
         assert error.value.detail == "mocked body"
-        assert client.xsrf_token == ""
 
         assert mock_api.requests == snapshot
 
@@ -438,7 +416,6 @@ async def test_login_without_xsrf_cookie(headers: dict[str, str]) -> None:
             await client.login()
 
         assert str(error.value) == "The session response contains no XSRF token"
-        assert client.xsrf_token == ""
 
     assert await count_unclosed_sessions(scenario) == 0
 
@@ -463,12 +440,11 @@ async def test_login_redirect_not_followed(method: str, url: str) -> None:
 
         assert type(error.value) is APIError
         assert error.value.status == HTTPStatus.TEMPORARY_REDIRECT
-        assert client.xsrf_token == ""
         assert recorded_calls(mock_api, MOCK_OTHER_URL) == []
 
 
 async def test_login_after_failed_login() -> None:
-    """Test a login after a failed login is not answered with the result of the failed one."""
+    """Test a request after a failed login logs in again instead of taking the result of the failed one."""
     with aioresponses() as mock_api:
         mock_rejected_login(mock_api)
         mock_login(mock_api)
@@ -478,8 +454,13 @@ async def test_login_after_failed_login() -> None:
         with pytest.raises(AuthenticationError, match="401 Unauthorized"):
             await client.login()
 
-        await client.login()
-        assert client.xsrf_token == MOCK_XSRF
+        mock_api.get(MOCK_DASHBOARD_URL, status=200, payload={})
+
+        result: dict[str, Any] = await client.dashboard()
+        assert result == {}
+        assert [call.kwargs["headers"]["x-xsrf-token"] for call in recorded_calls(mock_api, MOCK_DASHBOARD_URL)] == [
+            MOCK_XSRF
+        ]
 
         mock_api.get(MOCK_LOGOUT_URL, status=200)
         await client.logout()
@@ -576,7 +557,6 @@ async def test_login_cancelled_caller() -> None:
         release.set()
         await waiting
 
-        assert client.xsrf_token == MOCK_XSRF
         assert login_count(mock_api) == 1
 
         await client.logout()
@@ -616,7 +596,6 @@ async def test_login_interrupted_by_logout(*, auto_login: bool, passed_session: 
 
             assert type(error.value) is APIError
             assert str(error.value) == "Logged out during the login"
-            assert client.xsrf_token == ""
             assert recorded_calls(mock_api, "/session") == []
             assert not session.closed
 
@@ -684,68 +663,13 @@ async def test_login_passed_session_closed(method: str, url: str, response: dict
         assert recorded_calls(mock_api, MOCK_DASHBOARD_URL) == []
 
 
-async def test_xsrf_token_set_from_outside() -> None:
-    """Test an XSRF token set from outside is discarded on a new own session, which has none of its cookies."""
-    with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_client(mock_api)
-        client.xsrf_token = MOCK_OUTSIDE_XSRF
-
-        mock_api.get(MOCK_DASHBOARD_URL, status=200, payload={})
-
-        result: dict[str, Any] = await client.dashboard()
-        assert result == {}
-
-        calls: list[RequestCall] = recorded_calls(mock_api, MOCK_DASHBOARD_URL)
-        assert calls[0].kwargs["headers"]["x-xsrf-token"] == MOCK_XSRF
-        assert login_count(mock_api) == 1
-
-        await client.logout()
-
-
-@pytest.mark.parametrize(
-    ("statuses", "tokens"),
-    [
-        ([200], [MOCK_OUTSIDE_XSRF]),
-        ([401, 200], [MOCK_OUTSIDE_XSRF, MOCK_XSRF]),
-    ],
-    ids=["token_accepted", "token_replaced_after_401"],
-)
-async def test_xsrf_token_set_from_outside_passed_session(statuses: list[int], tokens: list[str]) -> None:
-    """Test an XSRF token set from outside on a passed session is sent, and replaced by a login after a 401."""
-    with aioresponses() as mock_api:
-        create_client_mocks: NetzOOEeServiceAPI = await create_client(mock_api)
-        del create_client_mocks
-
-        for status in statuses:
-            mock_api.get(MOCK_DASHBOARD_URL, status=status, payload={})
-
-        async with ClientSession() as session:
-            client: NetzOOEeServiceAPI = NetzOOEeServiceAPI(
-                username=MOCK_USERNAME,
-                password=MOCK_CREDENTIAL,
-                session=session,
-            )
-            client.xsrf_token = MOCK_OUTSIDE_XSRF
-
-            result: dict[str, Any] = await client.dashboard()
-            assert result == {}
-
-            calls: list[RequestCall] = recorded_calls(mock_api, MOCK_DASHBOARD_URL)
-            assert [call.kwargs["headers"]["x-xsrf-token"] for call in calls] == tokens
-            assert login_count(mock_api) == len(statuses) - 1
-
-            await client.logout()
-
-
 async def test_logout_without_session() -> None:
-    """Test logout without a session sends no request and resets the XSRF token."""
+    """Test logout without a session sends no request."""
     with aioresponses() as mock_api:
         client: NetzOOEeServiceAPI = NetzOOEeServiceAPI(username=MOCK_USERNAME, password=MOCK_CREDENTIAL)
-        client.xsrf_token = MOCK_XSRF
 
         await client.logout()
 
-        assert client.xsrf_token == ""
         assert mock_api.requests == {}
 
 
@@ -758,7 +682,6 @@ async def test_logout_twice() -> None:
         await client.logout()
 
         assert len(recorded_calls(mock_api, MOCK_LOGOUT_URL)) == 1
-        assert client.xsrf_token == ""
 
 
 async def test_logout_failed() -> None:
@@ -776,7 +699,6 @@ async def test_logout_failed() -> None:
 
         assert str(error.value) == "500 Internal Server Error: Server got itself in trouble"
         assert error.value.detail == "mocked body"
-        assert client.xsrf_token == ""
 
     assert await count_unclosed_sessions(scenario) == 0
 
@@ -796,7 +718,6 @@ async def test_logout_client_error() -> None:
             await client.logout()
 
         assert str(error.value) == "mocked error"
-        assert client.xsrf_token == ""
 
     assert await count_unclosed_sessions(scenario) == 0
 
@@ -824,7 +745,6 @@ async def test_logout_during_request() -> None:
         release.set()
 
         assert await request == {}
-        assert client.xsrf_token == ""
 
         result: dict[str, Any] = await client.dashboard()
         assert result == {}
@@ -893,7 +813,6 @@ async def test_logout_closes_replacement_of_closed_passed_session() -> None:
             session=session,
         )
         await client.login()
-        assert client.xsrf_token == MOCK_XSRF
 
         await client.logout()
 
@@ -928,7 +847,6 @@ async def test_request_after_logout() -> None:
 
         result: dict[str, Any] = await client.dashboard()
         assert result == {}
-        assert client.xsrf_token == MOCK_XSRF
         assert login_count(mock_api) == logins + 1
 
         await client.logout()
@@ -952,9 +870,9 @@ async def test_request_relogin_after_401(snapshot: SnapshotAssertion) -> None:
 
 
 async def test_request_second_401() -> None:
-    """Test a second 401 response raises an authentication error."""
+    """Test a second 401 response raises an authentication error, the next request logs in again."""
     with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api, repeat=2)
+        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api, repeat=3)
         logins: int = login_count(mock_api)
 
         mock_api.get(MOCK_DASHBOARD_URL, status=401, repeat=2, payload={})
@@ -963,8 +881,13 @@ async def test_request_second_401() -> None:
             await client.dashboard()
 
         assert str(error.value) == "401 Unauthorized: No permission -- see authorization schemes"
-        assert client.xsrf_token == ""
         assert login_count(mock_api) == logins + 1
+
+        mock_api.get(MOCK_DASHBOARD_URL, status=200, payload={})
+
+        result: dict[str, Any] = await client.dashboard()
+        assert result == {}
+        assert login_count(mock_api) == logins + 2
 
         await client.logout()
 
@@ -981,7 +904,6 @@ async def test_request_relogin_rejected() -> None:
         with pytest.raises(AuthenticationError, match="401 Unauthorized"):
             await client.dashboard()
 
-        assert client.xsrf_token == ""
         assert len(recorded_calls(mock_api, MOCK_DASHBOARD_URL)) == 1
 
     assert await count_unclosed_sessions(scenario) == 0
@@ -1020,7 +942,6 @@ async def test_request_error_status_not_retried(status: int) -> None:
 
         assert type(error.value) is APIError
         assert error.value.status == status
-        assert client.xsrf_token == MOCK_XSRF
         assert len(recorded_calls(mock_api, MOCK_DASHBOARD_URL)) == 1
         assert login_count(mock_api) == 1
 
@@ -1055,7 +976,12 @@ async def test_request_relogin_once_for_concurrent_requests() -> None:
         assert results == [{}, {}]
 
         assert login_count(mock_api) == logins + 1
-        assert client.xsrf_token == MOCK_NEW_XSRF
+        assert [call.kwargs["headers"]["x-xsrf-token"] for call in recorded_calls(mock_api, MOCK_DASHBOARD_URL)] == [
+            MOCK_XSRF,
+            MOCK_XSRF,
+            MOCK_NEW_XSRF,
+            MOCK_NEW_XSRF,
+        ]
 
         await client.logout()
 
@@ -1198,8 +1124,6 @@ async def test_request_client_error_keeps_login() -> None:
         with pytest.raises(APIError, match="mocked error"):
             await client.dashboard()
 
-        assert client.xsrf_token == MOCK_XSRF
-
         result: dict[str, Any] = await client.dashboard()
         assert result == {}
 
@@ -1267,8 +1191,6 @@ async def test_request_cancelled() -> None:
 
         with pytest.raises(asyncio.CancelledError):
             await request
-
-        assert client.xsrf_token == MOCK_XSRF
 
         result: dict[str, Any] = await client.dashboard()
         assert result == {}
@@ -1690,20 +1612,6 @@ async def test_dashboard_pod_detail_quoted() -> None:
         mock_api.get(f"{MOCK_API_URL}/dashboard/podDetail/AT1%2F2%3F3{MOCK_POD_DETAIL_QUERY}", status=200, payload={})
 
         result: dict[str, Any] = await client.dashboard_pod_detail("AT1/2?3")
-        assert result == {}
-        await client.logout()
-
-
-async def test_dashboard_pod_detail_not_str() -> None:
-    """Test the meter point administration number still accepts a value that is no string."""
-    with aioresponses() as mock_api:
-        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
-
-        mock_api.get(f"{MOCK_API_URL}/dashboard/podDetail/123{MOCK_POD_DETAIL_QUERY}", status=200, payload={})
-
-        meter_point_administration_number: Any = 123
-
-        result: dict[str, Any] = await client.dashboard_pod_detail(meter_point_administration_number)
         assert result == {}
         await client.logout()
 

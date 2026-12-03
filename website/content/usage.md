@@ -85,8 +85,8 @@ All enums and their values are listed under [Constants](/constants).
 ## Consumption profile
 
 `consumptions_profile_active()` takes a list of [`ConsumptionsProfilePod`](/types#consumptionsprofilepod)
-dictionaries. The values for `profile_type` and `best_available_granularity` can be taken from
-`consumptions_profiles()`.
+dictionaries. The values for `profile_type` and `best_available_granularity` can be taken from `profileType` and
+`granularity` of the profiles in `consumptions_profiles()` or `dashboard_pod_detail()`.
 
 ```python
 from netzooe_eservice_api import ConsumptionsProfilePod
@@ -127,6 +127,7 @@ endpoints answer with 404, so version 2.0 removed their methods. The names follo
 | `ConsentsStatus`                                                      | `ConsentStatus`                                                                                |
 | `ConsumptionsProfilesBranch`                                          | `Branch`                                                                                       |
 | `ConsumptionsDimension`                                               | `Dimension`                                                                                    |
+| `xsrf_token`, `headers`                                               | Removed, the client handles the login itself                                                   |
 
 ## Errors
 

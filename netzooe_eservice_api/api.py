@@ -68,10 +68,11 @@ class ConsumptionsProfilePod(TypedDict):
     energy_community_id
         Optional ID of the energy community. Only sent if it is set.
     profile_type
-        Profile type, e.g. from `consumptions_profiles()`. A `ProfileType` member or its string value.
+        Profile type, e.g. `profileType` of the profiles in `consumptions_profiles()` or `dashboard_pod_detail()`.
+        A `ProfileType` member or its string value.
     best_available_granularity
-        Best available granularity of the measured values, e.g. from `consumptions_profiles()`.
-        A `Granularity` member or its string value.
+        Best available granularity of the measured values, e.g. `granularity` of the profiles in
+        `consumptions_profiles()` or `dashboard_pod_detail()`. A `Granularity` member or its string value.
     meter_point_administration_number
         Meter point administration number (Zählpunktnummer).
     date_from
@@ -132,16 +133,16 @@ class NetzOOEeServiceAPI:
         self._session: ClientSession | None = session
         self._custom_session: bool = session is None
 
-        self.xsrf_token: str = ""
+        self._xsrf_token: str = ""
         self._login_task: asyncio.Task[None] | None = None
 
     @property
-    def headers(self) -> dict[str, str]:
+    def _headers(self) -> dict[str, str]:
         """Headers for all API requests, including the current XSRF token."""
         return {
             **COMMON_HEADERS,
             "Content-Type": "application/json",
-            "x-xsrf-token": self.xsrf_token,
+            "x-xsrf-token": self._xsrf_token,
         }
 
     async def login(self) -> None:
@@ -206,7 +207,7 @@ class NetzOOEeServiceAPI:
             self._session = ClientSession(timeout=_TIMEOUT)
             self._custom_session = True
             # The new session has none of the login cookies the token belongs to.
-            self.xsrf_token = ""
+            self._xsrf_token = ""
 
         return self._session
 
@@ -231,7 +232,7 @@ class NetzOOEeServiceAPI:
                 message: str = "The session response contains no XSRF token"
                 raise APIError(message)
 
-            self.xsrf_token = cookie.value
+            self._xsrf_token = cookie.value
 
     async def _get_access_token(self, session: ClientSession, /) -> str:
         # Authorization code flow, the client of the portal requires PKCE and allows no direct password grant.
@@ -334,7 +335,7 @@ class NetzOOEeServiceAPI:
 
     async def _close_session(self) -> None:
         # The token belongs to the closed session, the next request has to log in again.
-        self.xsrf_token = ""
+        self._xsrf_token = ""
 
         if self._session is None or self._session.closed:
             return
@@ -430,16 +431,16 @@ class NetzOOEeServiceAPI:
         session: ClientSession = await self._get_session()
 
         # The login maps its own errors, the try below only covers the request itself.
-        if not self.xsrf_token:
+        if not self._xsrf_token:
             await self.login()
 
         # The headers are read after the login, the portal rejects POST requests without a valid XSRF token.
-        used_token: str = self.xsrf_token
+        used_token: str = self._xsrf_token
 
         try:
             # The portal never redirects, a redirect would send the XSRF token to its target.
             async with session.request(
-                method, url, headers=self.headers, json=json, timeout=_TIMEOUT, allow_redirects=False
+                method, url, headers=self._headers, json=json, timeout=_TIMEOUT, allow_redirects=False
             ) as resp:
                 if resp.status == HTTPStatus.OK:
                     data: Any = None
@@ -466,12 +467,12 @@ class NetzOOEeServiceAPI:
             raise self._client_error(error) from error
 
         if not retry:
-            self.xsrf_token = ""
+            self._xsrf_token = ""
             raise AuthenticationError(status=HTTPStatus.UNAUTHORIZED)
 
         # Log in again after the 401 response is released, so it does not hold a connection of the session.
         # Skip the login if another request already got a new token.
-        if self.xsrf_token == used_token:
+        if self._xsrf_token == used_token:
             await self.login()
 
         return await self._request(method, url, response_type, json=json, retry=False)
@@ -507,7 +508,7 @@ class NetzOOEeServiceAPI:
         """
         # The same flags as the portal, the messages and features have their own requests there.
         return await self._get(
-            f"{ESERVICE_PORTAL_API}/dashboard/podDetail/{quote(str(meter_point_administration_number), safe='')}"
+            f"{ESERVICE_PORTAL_API}/dashboard/podDetail/{quote(meter_point_administration_number, safe='')}"
             "?initialOnly=false&includeMessages=false&includeFeatures=false",
             dict,
         )

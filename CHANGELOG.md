@@ -11,23 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added `dashboard_pod_detail()` to get the contracts, readings, trends and energy communities of a point of
-  delivery ([Issue #102][issue-102]).
+- Added `dashboard_pod_detail()` for the details of a point of delivery ([Issue #102][issue-102]).
 
 ### Changed
 
-- Removed the `status` filter of `consent_requests()`, which the portal answers with 400 ([Issue #102][issue-102]).
 - Renamed `consumptions_profile()` to `consumptions_profile_active()` ([Issue #102][issue-102]).
 - Renamed `Pod` to `ConsumptionsProfilePod` ([Issue #102][issue-102]).
 - Renamed the enums `ConsentsStatus`, `ConsumptionsProfilesBranch` and `ConsumptionsDimension` to `ConsentStatus`,
   `Branch` and `Dimension` ([Issue #102][issue-102]).
-- Made the filters and options `status`, `branch` and `dimension` keyword-only ([Issue #102][issue-102]).
+- Made the parameters `status`, `branch` and `dimension` keyword-only ([Issue #102][issue-102]).
 
 ### Removed
 
-- Removed `contract_accounts()` and `dashboard_headers()`, the portal no longer has their endpoints
-  ([Issue #102][issue-102]).
-- Removed the `ConsentRequestsStatus` enum ([Issue #102][issue-102]).
+- Removed `contract_accounts()` and `dashboard_headers()` ([Issue #102][issue-102]).
+- Removed the `status` filter of `consent_requests()` and the enum `ConsentRequestsStatus` ([Issue #102][issue-102]).
+- Removed the public attributes `xsrf_token` and `headers` ([Issue #102][issue-102]).
 
 [issue-102]: https://github.com/superbox-dev/netzooe_eservice_api/issues/102
 

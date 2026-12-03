@@ -45,7 +45,7 @@ class Branch(Enum):
 
 
 class SynthProfile(Enum):
-    """Type of a synthetic load profile."""
+    """Type of a synthetic load profile, field `synthProfile` of `NetzOOEeServiceAPI.dashboard_pod_detail()`."""
 
     HOUSEHOLD = "Haushalt"
     PHOTOVOLTAICS = "Photovoltaik"
