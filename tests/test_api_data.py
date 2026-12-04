@@ -67,7 +67,8 @@ MOCK_POD_DETAIL: Final[Mapping[str, Any]] = {
             "lastReadingsResult": {"values": []},
         },
     ],
-    "trends": [],
+    "trends": [{"type": "DAILY"}, {"type": "YEARLY"}],
+    "snapStatus": "ACTIVE",
     "energyCommunityData": {"status": "test", "timeslices": []},
 }
 # Target of a mocked redirect on another host.

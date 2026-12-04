@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!--start-->
 
+### Added
+
+- Added the enums `SnapStatus` and `TrendType` for `dashboard_pod_detail()` ([Issue #103][issue-103]).
+
+[issue-103]: https://github.com/superbox-dev/netzooe_eservice_api/issues/103
+
 ## [2.0.0] - 2026-12-03
 
 ### Added

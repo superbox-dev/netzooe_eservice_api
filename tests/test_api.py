@@ -27,6 +27,8 @@ from netzooe_eservice_api.constants import ConsentStatus
 from netzooe_eservice_api.constants import Dimension
 from netzooe_eservice_api.constants import Granularity
 from netzooe_eservice_api.constants import ProfileType
+from netzooe_eservice_api.constants import SnapStatus
+from netzooe_eservice_api.constants import TrendType
 from netzooe_eservice_api.error import APIError
 from netzooe_eservice_api.error import AuthenticationError
 from netzooe_eservice_api.error import InvalidJsonError
@@ -1602,6 +1604,20 @@ async def test_dashboard_pod_detail(snapshot: SnapshotAssertion) -> None:
         await client.logout()
 
         assert mock_api.requests == snapshot
+
+
+async def test_dashboard_pod_detail_enums() -> None:
+    """Test that the enums match the values of the details of a point of delivery."""
+    with aioresponses() as mock_api:
+        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
+
+        mock_api.get(MOCK_POD_DETAIL_URL, status=200, payload=MOCK_POD_DETAIL)
+
+        result: dict[str, Any] = await client.dashboard_pod_detail(MOCK_POD_NUMBER)
+        await client.logout()
+
+    assert SnapStatus(result["snapStatus"]) is SnapStatus.ACTIVE
+    assert [TrendType(trend["type"]) for trend in result["trends"]] == [TrendType.DAILY, TrendType.YEARLY]
 
 
 async def test_dashboard_pod_detail_quoted() -> None:

@@ -9,7 +9,9 @@ from netzooe_eservice_api.constants import ConsentStatus
 from netzooe_eservice_api.constants import Dimension
 from netzooe_eservice_api.constants import Granularity
 from netzooe_eservice_api.constants import ProfileType
+from netzooe_eservice_api.constants import SnapStatus
 from netzooe_eservice_api.constants import SynthProfile
+from netzooe_eservice_api.constants import TrendType
 from netzooe_eservice_api.error import APIError
 from netzooe_eservice_api.error import AuthenticationError
 from netzooe_eservice_api.error import InvalidJsonError
@@ -26,6 +28,8 @@ __all__ = [
     "InvalidJsonError",
     "NetzOOEeServiceAPI",
     "ProfileType",
+    "SnapStatus",
     "SynthProfile",
+    "TrendType",
     "__version__",
 ]
