@@ -48,6 +48,18 @@ MOCK_SESSION_URL: Final[str] = "https://eservice.netzooe.at/service/v1.0/session
 MOCK_LOGOUT_URL: Final[str] = "https://eservice.netzooe.at/service/logout"
 MOCK_DASHBOARD_URL: Final[str] = "https://eservice.netzooe.at/service/v1.0/dashboard"
 MOCK_PROFILE_URL: Final[str] = "https://eservice.netzooe.at/service/v1.0/consumptions/profile/active"
+# Consumption profile with a value of every status.
+MOCK_PROFILE: Final[list[Mapping[str, Any]]] = [
+    {
+        "type": "ACTIVE_CURRENT",
+        "profileValues": [
+            {"datetime": "2026-06-26T22:00:00Z", "value": 0.1, "status": "VALID"},
+            {"datetime": "2026-06-26T22:15:00Z", "value": 0.2, "status": "CALCULATED"},
+            {"datetime": "2026-06-26T22:30:00Z", "value": 0.3, "status": "STATUS_98"},
+            {"datetime": "2026-06-26T22:45:00Z", "value": 0.4, "status": "MISSING"},
+        ],
+    },
+]
 MOCK_API_URL: Final[str] = "https://eservice.netzooe.at/service/v1.0"
 MOCK_POD_NUMBER: Final[str] = "AT0031000000000000000000000000000"
 MOCK_POD_DETAIL_QUERY: Final[str] = "?initialOnly=false&includeMessages=false&includeFeatures=false"

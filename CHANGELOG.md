@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!--start-->
 
+## [2.2.0] - 2026-12-04
+
+### Added
+
+- Added the enum `ProfileValueStatus` for `consumptions_profile_active()` ([Issue #104][issue-104]).
+
+[issue-104]: https://github.com/superbox-dev/netzooe_eservice_api/issues/104
+
 ## [2.1.0] - 2026-12-04
 
 ### Added
@@ -220,7 +228,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the exceptions `APIError` (with the HTTP `status`), `AuthenticationError` and `InvalidJsonError`
 - Supported Python 3.13 and 3.14
 
-[Unreleased]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v1.3.2...v2.0.0
 [1.3.2]: https://github.com/superbox-dev/netzooe_eservice_api/compare/v1.3.1...v1.3.2

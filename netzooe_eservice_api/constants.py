@@ -111,3 +111,13 @@ class ProfileType(Enum):
     ENERGY_COMMUNITY_GENERATION_PER_CONTRIBUTION_FACTOR = "ENERGY_COMMUNITY_GENERATION_PER_CONTRIBUTION_FACTOR"
     ENERGY_COMMUNITY_OVER_COVERAGE_PER_CONTRIBUTION_FACTOR = "ENERGY_COMMUNITY_OVER_COVERAGE_PER_CONTRIBUTION_FACTOR"
     ENERGY_COMMUNITY_ALLOCATED_PLANT_PRODUCTION = "ENERGY_COMMUNITY_ALLOCATED_PLANT_PRODUCTION"
+
+
+class ProfileValueStatus(Enum):
+    """Status of a value, field `status` of `profileValues` of `NetzOOEeServiceAPI.consumptions_profile_active()`."""
+
+    VALID = "VALID"
+    CALCULATED = "CALCULATED"
+    STATUS_98 = "STATUS_98"
+    # Not complete yet, e.g. the energy community share of the last day.
+    MISSING = "MISSING"
