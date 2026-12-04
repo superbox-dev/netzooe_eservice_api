@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!--start-->
 
+### Added
+
+- Added the enum `ProfileValueStatus` for `consumptions_profile_active()` ([Issue #104][issue-104]).
+
+[issue-104]: https://github.com/superbox-dev/netzooe_eservice_api/issues/104
+
 ## [2.1.0] - 2026-12-04
 
 ### Added

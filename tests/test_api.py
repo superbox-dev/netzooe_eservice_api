@@ -27,6 +27,7 @@ from netzooe_eservice_api.constants import ConsentStatus
 from netzooe_eservice_api.constants import Dimension
 from netzooe_eservice_api.constants import Granularity
 from netzooe_eservice_api.constants import ProfileType
+from netzooe_eservice_api.constants import ProfileValueStatus
 from netzooe_eservice_api.constants import SnapStatus
 from netzooe_eservice_api.constants import TrendType
 from netzooe_eservice_api.error import APIError
@@ -52,6 +53,7 @@ from tests.test_api_data import MOCK_POD_DETAIL
 from tests.test_api_data import MOCK_POD_DETAIL_QUERY
 from tests.test_api_data import MOCK_POD_DETAIL_URL
 from tests.test_api_data import MOCK_POD_NUMBER
+from tests.test_api_data import MOCK_PROFILE
 from tests.test_api_data import MOCK_PROFILE_URL
 from tests.test_api_data import MOCK_SESSION_URL
 from tests.test_api_data import MOCK_TOKENS
@@ -1366,6 +1368,19 @@ async def test_request_empty_body() -> None:
         assert error.value.detail == ""
 
         await client.logout()
+
+
+async def test_consumptions_profile_active_enums() -> None:
+    """Test that the enum matches the statuses of the values of a consumption profile."""
+    with aioresponses() as mock_api:
+        client: NetzOOEeServiceAPI = await create_logged_in_client(mock_api)
+
+        mock_api.post(MOCK_PROFILE_URL, status=200, payload=MOCK_PROFILE)
+
+        result: list[dict[str, Any]] = await client.consumptions_profile_active(pods=[])
+        await client.logout()
+
+    assert [ProfileValueStatus(value["status"]) for value in result[0]["profileValues"]] == list(ProfileValueStatus)
 
 
 async def test_post_logs_in_automatically() -> None:
