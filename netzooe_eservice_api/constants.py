@@ -51,6 +51,24 @@ class SynthProfile(Enum):
     PHOTOVOLTAICS = "Photovoltaik"
 
 
+class SnapStatus(Enum):
+    """SNAP status (summer low energy price), field `snapStatus` of `NetzOOEeServiceAPI.dashboard_pod_detail()`."""
+
+    ACTIVE = "ACTIVE"
+    ACTIVATION_POSSIBLE = "ACTIVATION_POSSIBLE"
+    ACTIVATION_IN_PROGRESS = "ACTIVATION_IN_PROGRESS"
+    ACTIVATION_IMPOSSIBLE = "ACTIVATION_IMPOSSIBLE"
+    HIDE = "HIDE"
+
+
+class TrendType(Enum):
+    """Type of a consumption trend, field `type` of `trends` of `NetzOOEeServiceAPI.dashboard_pod_detail()`."""
+
+    # The last 30 days.
+    DAILY = "DAILY"
+    YEARLY = "YEARLY"
+
+
 class Dimension(Enum):
     """Measurement dimension, used by `NetzOOEeServiceAPI.consumptions_profile_active()`."""
 
