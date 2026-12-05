@@ -1,11 +1,10 @@
 # Netz OÖ eService API
 
 <!--start-home-->
-A Python wrapper for the unofficial Netz Oberösterreich eService portal API.
+A Python library for the API of the Netz Oberösterreich eService portal.
 
-> **Note:** This is an unofficial community project. It is not affiliated with, endorsed by or supported by
-> Netz Oberösterreich GmbH. For support, open an [issue](https://github.com/superbox-dev/netzooe_eservice_api/issues),
-> do not contact Netz Oberösterreich.
+> **Note:** This is an unofficial library. It is not affiliated with or supported by Netz Oberösterreich GmbH. For
+> support, open an [issue](https://github.com/superbox-dev/netzooe_eservice_api/issues/new/choose).
 
 ![coverage-badge](https://raw.githubusercontent.com/superbox-dev/netzooe_eservice_api/main/coverage-badge.svg)
 
@@ -16,26 +15,6 @@ A Python wrapper for the unofficial Netz Oberösterreich eService portal API.
 [workflow-ci]: https://github.com/superbox-dev/netzooe_eservice_api/actions/workflows/ci.yml
 [typing-strict]: https://img.shields.io/badge/typing-strict-green.svg
 [code-ruff]: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v1.json
-
-<!--end-home-->
-
-## Donation
-
-<!--start-donation-->
-
-I put a lot of time into this project. If you like it, you can support me with a donation.
-
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)][sponsors]
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)][kofi]
-[![PayPal](https://img.shields.io/badge/PayPal-Donate-003087?style=for-the-badge&logo=paypal&logoColor=white)][paypal]
-
-[sponsors]: https://github.com/sponsors/superbox-dev
-[kofi]: https://ko-fi.com/superbox
-[paypal]: https://www.paypal.biz/superboxdev
-
-<!--end-donation-->
-
-<!--start-home-->
 
 ## Getting started
 
@@ -67,26 +46,36 @@ errors.
 
 ## Documentation
 
-Read the full API documentation on
-[superbox-dev.github.io/netzooe_eservice_api](https://superbox-dev.github.io/netzooe_eservice_api/).
+**[Read the documentation](https://superbox-dev.github.io/netzooe_eservice_api/)** for usage, the API reference and
+errors.
 
 ## Changelog
 
-The changelog lives in the [CHANGELOG.md](CHANGELOG.md) document.
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+The [changelog](https://superbox-dev.github.io/netzooe_eservice_api/changelog) lists the new features, changes and fixes
+of every release. Check it before you update.
 
 <!--start-contributing-->
 
-## Get Involved
+## Get involved
 
-The **Netz OÖ eService API** is an open-source project and contributions are welcome. You can:
-
-- Report [issues](https://github.com/superbox-dev/netzooe_eservice_api/issues/new/choose) or request new features
-- Improve documentation
-- Contribute code
-- Support the project by starring it on GitHub ⭐
+Found a bug or have an idea? [Open an issue](https://github.com/superbox-dev/netzooe_eservice_api/issues/new/choose).
+Code is welcome too, the [contribution guide](https://superbox-dev.github.io/netzooe_eservice_api/contributing) shows
+how to start.
 
 <!--end-contributing-->
 
-I'm happy about your contributions to the project!
-You can get started by reading the [CONTRIBUTING.md](CONTRIBUTING.md).
+## Donation
+
+<!--start-donation-->
+
+I put a lot of time into this project. If you like it, you can support me with a donation.
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)][sponsors]
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)][kofi]
+[![PayPal](https://img.shields.io/badge/PayPal-Donate-003087?style=for-the-badge&logo=paypal&logoColor=white)][paypal]
+
+[sponsors]: https://github.com/sponsors/superbox-dev
+[kofi]: https://ko-fi.com/superbox
+[paypal]: https://www.paypal.biz/superboxdev
+
+<!--end-donation-->

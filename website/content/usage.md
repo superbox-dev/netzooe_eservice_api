@@ -47,9 +47,9 @@ A passed `aiohttp` `ClientSession` is never closed by the client. Without a pass
 own and closes it on `logout()` and if a login fails. Every request times out after 30 seconds (`API_DEFAULT_TIMEOUT`),
 also with a passed session.
 
-The cookies of the portal are removed from a passed session on `logout()` and if a login fails, the cookies of the
-login server after each login, so the login does not stay in a session that is shared with other code. Redirects are
-never followed, a redirect of the portal raises an `APIError` with its HTTP status.
+The login does not stay in a session that is shared with other code. `logout()` and a failed login remove the
+cookies of the portal from a passed session, every login removes the cookies of the login server. Redirects are never
+followed, a redirect of the portal raises an `APIError` with its HTTP status.
 
 | Method     | Portal endpoint                                                          | Description                                                                                                                                                             |
 |------------|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
